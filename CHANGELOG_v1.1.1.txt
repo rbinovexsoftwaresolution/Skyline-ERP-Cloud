@@ -1,0 +1,9 @@
+SKYLINE ERP v1.1.1
+- Sidebar is department-wise: click a department and its options drop down (one open at a time) + "Find a module" search. Employee logins see only their own department + Common.
+- Light mode / Dark mode button (top bar + sidebar bottom), remembered. TV and screensaver stay dark.
+- TV movie feel: title intro, letterbox bars, film grain, slow zoom, flash transitions, end credits, sound effects, cinematic music. No subtitles, no chapter labels.
+- AI voice styles: Movie trailer / News anchor / Friendly (pitch + speed in TV Slide Editor > Cinematic movie mode).
+- TV keys: Esc exit, Left/Right, Space pause.
+- Users & Login (create employee ID per department) now also works in the double-click HTML (stored in that browser).
+- Fix: language change after login no longer errors.
+- Removed the old backup .zip from the package.

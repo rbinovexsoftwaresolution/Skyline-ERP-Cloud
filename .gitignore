@@ -1,0 +1,9 @@
+QMS_Project/data/
+QMS_Project/backups/
+QMS_Project/firebase_config.json
+QMS_Project/setup_key.txt
+QMS_Project/setup_key.USED.txt
+QMS_Project/__pycache__/
+*.pyc
+cloudflared.exe
+CURRENT_LINK.txt

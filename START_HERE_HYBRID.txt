@@ -1,0 +1,18 @@
+SKYLINE ERP v1.3.0 — HYBRID DEPLOYMENT ADD-ON
+Read HYBRID_DEPLOYMENT_AND_UPGRADE_GUIDE.md first.
+
+Safe supported topology in this release:
+- One local server is the only live database authority.
+- 10+ laptops and 10+ TV browsers connect to it over trusted LAN/VPN.
+- Daily backup ZIPs can be copied to a cloud-synced folder / NAS / USB.
+- Browser offline cache + per-device write queue exists, but does not replace the central server.
+- True two-way local-server/cloud-server synchronization is NOT implemented in this version.
+
+Windows EXE:
+QMS_Project\BUILD_WINDOWS_APP.bat (run on Windows; output is a complete onedir folder).
+The build script now copies web/, vendor/, data/ and backups/ beside the EXE and
+checks the source SQLite database before packaging. It must still be built and
+runtime-tested on Windows; a Linux source check cannot certify a Windows EXE.
+
+Offline source upgrade:
+UPGRADE_OFFLINE_WINDOWS.ps1 — preserves data, backups and web/config.json.

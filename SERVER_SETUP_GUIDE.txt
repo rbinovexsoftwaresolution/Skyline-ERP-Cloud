@@ -1,0 +1,37 @@
+SKYLINE ERP - FREE SETUP GUIDE (1 server PC + 10+ laptops + 10+ TVs)
+=====================================================================
+IDEA: ONE PC is the SERVER (data lives here). All other PCs and TVs only open a web address in a browser. Nothing to install on them.
+
+A) SERVER PC (once)
+ 1. Install Python from python.org (tick "Add Python to PATH").
+ 2. Copy the QMS_Project folder to e.g. C:\Skyline\QMS_Project
+ 3. Right-click QMS_Project\SETUP_SERVER.bat -> Run as administrator. Restart the PC.
+    (It opens the firewall for private networks, auto-starts the server, schedules a daily backup at 11:30 PM, stops sleep.)
+ 4. On the server PC open http://127.0.0.1:8765 . Login: Owner ID blank, password admin123 -> CHANGE IT NOW (Security menu).
+ 5. Create users: one per employee, and TV users with the TV role (e.g. tv1..tv5).
+ Keep this PC switched on and on UPS if possible.
+
+B) ALL DEVICES IN THE SAME OFFICE / WIFI (free)
+ - Find the server IP (SETUP_SERVER.bat prints it, e.g. 192.168.1.20).
+ - On every PC / TV browser open  http://192.168.1.20:8765
+ - TV: open the address, log in with a TV user. Use a smart TV browser, or a cheap Android TV box / Fire Stick / mini PC.
+ - Tip: give the server PC a fixed IP in your router (DHCP reservation) so the address never changes.
+
+C) TVs / PCs IN DIFFERENT PLACES (free, safe) - Tailscale
+ 1. Make a free account at tailscale.com (check current free-plan limits; the free personal plan allowed about 100 devices).
+ 2. Install Tailscale on the server PC and sign in.
+ 3. Install Tailscale on each remote PC (Windows) or on the Android TV box / mini PC at each remote place; sign in with the SAME account.
+    Note: many smart TVs cannot run Tailscale directly - use an Android TV box / Fire Stick / mini PC / Raspberry Pi connected to the TV.
+ 4. On every device use the server's Tailscale IP (looks like 100.x.x.x):  http://100.x.x.x:8765
+ DO NOT port-forward 8765 on any router. DO NOT put this on the public internet (plain HTTP, no pen-test).
+
+D) BACKUP (important - data safety)
+ - Automatic: backups\auto_DATE.zip is made daily (last 14 kept).
+ - Also copy to a different drive: edit the scheduled task, or run:  python backup_daily.py E:\  (USB/NAS/OneDrive folder)
+ - To restore: Owner login -> Backup/Restore menu (test with a copy first).
+
+E) UPDATES
+ - To update the app: stop the server (Task Manager -> python), replace server.py, server_production.py, erp_core.py and the complete web\ folder, DO NOT touch the data\ folder, restart the PC/task.
+
+F) NOT TESTED (please check yourself)
+ - SETUP_SERVER.bat and Windows scheduled tasks, real smart TVs, Tailscale. server.py and backup_daily.py were tested on Linux only.

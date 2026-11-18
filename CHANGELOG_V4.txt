@@ -1,0 +1,14 @@
+SKYLINE ERP V4 UI UPDATE
+
+1. Added a professional fixed top status bar for signed-in users.
+2. Moved notifications to the top-right Notification Centre with unread count, timestamps, clear-all action and temporary toast alerts.
+3. Added connection state: Connected, Connected · Slow, and Not connected.
+4. Added a lightweight internet throughput estimate (250 KB speed sample) shown in Mbps. The check runs at sign-in and every 60 seconds. If the speed test is unavailable, the browser's Network Information estimate is used where supported; otherwise speed is shown as unavailable rather than inventing a value.
+5. Redesigned the employee dashboard with a welcome header, personalized department context, clock/date, personal work summary, department workspace, quick actions, upcoming meetings, announcements and shared updates.
+6. Improved wording and grammar on the login screen, employee dashboard and notification controls.
+7. Kept the existing owner dashboard, modules, API routes, database and server workflow intact.
+
+NOTES
+- The connection speed test requires internet access and downloads a small 250 KB sample per check. It is separate from the ERP server/LAN connectivity.
+- Browser or network policies may block the external speed-test endpoint. In that case the UI uses the browser's estimated downlink when available, or reports that speed is unavailable.
+- The standalone HTML preview uses local browser storage/demo behavior and is not connected to the server database.

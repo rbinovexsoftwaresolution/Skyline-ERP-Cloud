@@ -1,0 +1,15 @@
+SKYLINE ERP v1.2.0 — DEPARTMENT-FIRST WORKSPACE
+
+- Web login now routes Owner, HR, Department Owner and Employee to a role-specific department workspace. TV accounts remain on the existing display.
+- Owner sees company-level department overview only, with separate department setup and login administration.
+- HR can create departments and employee/department-owner logins.
+- Added Department Owner role and department-scoped approvals with self-approval prevention.
+- Employees and Department Owners receive only their assigned department's work, reports, meetings and notes.
+- Added daily/weekly reports, safety inspections, hazard/near-miss reporting, toolbox meetings, sticky notes and department-specific task templates.
+- Added sample records clearly marked DEMO SAMPLE for 12 default departments and for new departments.
+- Added 30-second inactivity standby animation, optional sound after user unlock, and best-effort Screen Wake Lock.
+- Existing modules, finance core, data tables, launchers and old UI retained; old UI is available at /legacy.html.
+- Service worker cache bumped to v1.2.0.
+
+Limitations: browser animation/audio cannot run after the browser is closed or while the operating system is asleep. Physical Windows/TV/mobile acceptance and live deployment validation remain necessary.
+- Department Owner login is automatically linked as the department head; account creation rejects unknown/inactive department assignments.

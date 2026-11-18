@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1d4ed8"><title>Customer Feedback</title><style>
+:root{--bg:#eef2fb;--c:#fff;--t:#14213d;--m:#64708a;--ln:#dbe2f0;--a:#1d4ed8;--soft:#e8efff}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0f1f;--c:#131a33;--t:#e8ecf8;--m:#93a0c8;--ln:#ffffff1f;--soft:#1b2447}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--t);min-height:100vh;display:flex;justify-content:center;padding:14px}
+.w{width:100%;max-width:480px}.top{text-align:center;padding:8px 4px 14px}.co{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);font-weight:700}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:20px;padding:20px;box-shadow:0 6px 24px #0001}
+.ic{width:64px;height:64px;border-radius:20px;background:var(--a);display:grid;place-items:center;font-size:32px;margin:0 auto 10px;color:#fff}
+h1{font-size:21px;margin:0 0 4px;text-align:center}.sub{color:var(--m);text-align:center;margin:0 0 16px;font-size:14px}
+h3{font-size:14px;margin:18px 0 8px}
+.faces{display:flex;justify-content:space-between;gap:6px}.faces button{flex:1;border:2px solid var(--ln);background:transparent;border-radius:16px;padding:10px 0;font-size:30px;cursor:pointer;color:inherit;transition:.15s}
+.faces button.on{border-color:var(--a);background:var(--soft);transform:scale(1.07)}.rl{text-align:center;font-weight:700;margin-top:8px;color:var(--a);min-height:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--ln);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chips button.on{background:var(--a);border-color:var(--a);color:#fff}
+textarea,input{width:100%;padding:12px;border:1px solid var(--ln);border-radius:12px;background:transparent;color:inherit;font:inherit}textarea:focus,input:focus{outline:2px solid var(--a);border-color:transparent}
+details{margin-top:14px;border:1px dashed var(--ln);border-radius:12px;padding:10px 12px}summary{cursor:pointer;font-weight:600;font-size:14px}details input{margin-top:8px}
+.go{margin-top:18px;width:100%;padding:15px;border:0;border-radius:14px;background:var(--a);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}.go:disabled{opacity:.55}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dg button{border:1px solid var(--ln);background:var(--c);color:inherit;border-radius:16px;padding:16px 8px;font:inherit;cursor:pointer;text-align:center}.dg b{display:block;margin-top:4px;font-size:15px}.dg span{font-size:28px}
+.err{color:#d33;text-align:center;margin-top:10px;font-weight:600}.ban{background:#fff3cd;color:#664d03;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px;text-align:center}
+.ty{text-align:center;padding:18px 4px}.ck{width:84px;height:84px;border-radius:50%;background:#16a34a;color:#fff;font-size:48px;display:grid;place-items:center;margin:0 auto 14px;animation:pop .5s}@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.ty .go{background:var(--soft);color:var(--a)}.hide{display:none}.sw{text-align:center;margin-top:12px;font-size:14px}.sw a{color:var(--a);cursor:pointer;font-weight:600}
+</style></head><body><div class="w"><div class="top"><div class="co" id="co">Customer Feedback</div></div><div id="app"></div></div><script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DEF=['Quality','Production','Stores','Purchase','Accounts','HR','Design','Safety','Dispatch','Sales'];
+const ICON=[[/qual/i,'✅','#16a34a'],[/prod|work|fab/i,'⚙️','#ea580c'],[/store/i,'📦','#a16207'],[/purch/i,'🛒','#0891b2'],[/acc|fin/i,'💰','#059669'],[/hr|human/i,'👥','#7c3aed'],[/design|draw/i,'📐','#2563eb'],[/safe/i,'🦺','#dc2626'],[/dispatch|logis|deliv/i,'🚚','#0d9488'],[/sale|market/i,'🤝','#c026d3'],[/serv|support/i,'🛠️','#4f46e5']];
+const AREAS={dispatch:['Delivery','On-time','Packaging','Communication'],sales:['Communication','Pricing','Follow-up','Overall Experience'],accounts:['Billing','Payments','Communication','Overall Experience'],quality:['Product Quality','Documents','Inspection','Overall Experience'],production:['Product Quality','Lead Time','Communication','Overall Experience'],design:['Design & Drawings','Communication','Overall Experience']};
+const AD=['Overall Experience','Product Quality','Delivery','Communication','Service & Support','Value for Money'];
+const FACE=['😞','😕','😐','🙂','😍'],LAB=['Poor','Fair','Good','Very good','Excellent'];
+const q=new URLSearchParams(location.search);let S={dept:q.get('d')||'',R:0,area:'',type:'Feedback',depts:[],preview:false,co:'Customer Feedback'};
+const meta=d=>{for(const x of ICON)if(x[0].test(d))return x;return[0,'⭐','#1d4ed8']};
+function theme(){const m=meta(S.dept);document.documentElement.style.setProperty('--a',m[2])}
+function pick(){theme();$('app').innerHTML=`<div class="card"><h1>Which team served you?</h1><p class="sub">Choose a department to continue</p><div class="dg">${S.depts.map((d,i)=>{const m=meta(d);return`<button onclick="S.dept=S.depts[${i}];form()"><span>${m[1]}</span><b>${esc(d)}</b></button>`}).join('')}</div></div>`}
+function form(){theme();const m=meta(S.dept),key=Object.keys(AREAS).find(k=>new RegExp(k,'i').test(S.dept)),A=key?AREAS[key]:AD;S.area=A[0];S.R=0;
+$('app').innerHTML=`${S.preview?'<div class="ban">Preview mode – feedback is not saved</div>':''}<div class="card"><div class="ic">${m[1]}</div><h1>${esc(S.dept)} Department</h1><p class="sub">How was your experience? Takes 30 seconds.</p>
+<div class="faces" id="fc">${FACE.map((f,i)=>`<button type="button" aria-label="${i+1} star – ${LAB[i]}" onclick="rate(${i+1})">${f}</button>`).join('')}</div><div class="rl" id="rl">Tap a face to rate</div>
+<h3>What are you rating?</h3><div class="chips" id="ar">${A.map((a,i)=>`<button type="button" class="${i?'':'on'}" onclick="chip('ar',this,'area')">${esc(a)}</button>`).join('')}</div>
+<h3>This is a…</h3><div class="chips" id="ty">${['Feedback','Complaint','Appreciation'].map((a,i)=>`<button type="button" class="${i?'':'on'}" onclick="chip('ty',this,'type')">${a}</button>`).join('')}</div>
+<h3>Your comment</h3><textarea id="x" rows="3" placeholder="Tell us more (optional)"></textarea>
+<details><summary>Want us to reply? Add contact (optional)</summary><input id="n" placeholder="Your name" autocomplete="name"><input id="mo" type="tel" placeholder="Mobile number" autocomplete="tel"><input id="em" type="email" placeholder="Email" autocomplete="email"></details>
+<button class="go" id="sb" onclick="send()" disabled>Select a rating</button><div class="err" id="er"></div></div>${S.depts.length>1?'<div class="sw">Wrong department? <a onclick="S.dept=\'\';pick()">Change</a></div>':''}`}
+function rate(n){S.R=n;[...$('fc').children].forEach((b,i)=>b.classList.toggle('on',i==n-1));$('rl').textContent=FACE[n-1]+' '+LAB[n-1];$('sb').disabled=false;$('sb').textContent='Send feedback';
+$('x').placeholder=n<=2?'Sorry about that. What went wrong?':n>=4?'What did we do well?':'Tell us more (optional)';if(n<=2)chipSet('ty','Complaint','type')}
+function chip(id,el,k){[...$(id).children].forEach(b=>b.classList.remove('on'));el.classList.add('on');S[k]=el.textContent}
+function chipSet(id,v,k){[...$(id).children].forEach(b=>{const on=b.textContent==v;b.classList.toggle('on',on);if(on)S[k]=v})}
+async function send(){const b=$('sb');b.disabled=true;b.textContent='Sending…';$('er').textContent='';
+const body={dept:S.dept,rating:S.R,area:S.area,type:S.type,details:$('x').value,name:$('n').value,mobile:$('mo').value,email:$('em').value};let ok=false;
+if(S.preview)ok=true;else try{ok=(await fetch('/api/pubfb',{method:'POST',body:JSON.stringify(body)})).ok}catch(e){}
+if(!ok){b.disabled=false;b.textContent='Send feedback';$('er').textContent='Could not send. Please check your connection and try again.';return}
+const nm=(body.name||'').trim().split(' ')[0],lo=S.R<=2,rp=body.mobile||body.email;
+$('app').innerHTML=`<div class="card ty"><div class="ck">✓</div><h1>Thank you${nm?', '+esc(nm):''}!</h1><p class="sub">${lo?'We are sorry we fell short. Your feedback has reached the '+esc(S.dept)+' team and we will work on it.':S.R>=4?'We are delighted you had a great experience with '+esc(S.dept)+'.':'Your feedback helps '+esc(S.dept)+' improve.'}${rp?' We will get back to you shortly.':''}</p><p style="font-size:34px;margin:6px 0">${FACE[S.R-1]}</p><button class="go" onclick="form()">Give another feedback</button><div class="sw"><a onclick="S.dept='';pick()">Rate another department</a></div></div>`}
+fetch('/api/pubdepts').then(r=>r.json()).then(j=>{S.co=j.company;S.depts=j.depts}).catch(()=>{S.preview=true;S.depts=DEF}).finally(()=>{$('co').textContent=S.co.replace(/\s*-\s*Feedback$/,'');document.title=S.co+' – Feedback';if(!S.depts.length){$('app').innerHTML='<div class="card"><p class="sub">Feedback is not open yet.</p></div>';return}
+if(S.dept&&S.depts.includes(S.dept))form();else if(S.depts.length==1){S.dept=S.depts[0];form()}else{S.dept='';pick()}});
+</script></body></html>

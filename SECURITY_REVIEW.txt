@@ -1,0 +1,20 @@
+SKYLINE ERP V2 -> V3 SECURITY REVIEW
+
+Reviewed source: uploaded Skyline_ERP_V2.zip and embedded standalone demo HTML.
+
+Important findings addressed in this build:
+- TV role previously inherited broad visibility in the generic data endpoint; now denied access to /api/all.
+- TV role could reach file/photo/upload paths in some circumstances; these are now explicitly blocked or permission checked.
+- Employee photo GET was public; it now requires authentication and self / owner / HR access.
+- Passwords previously used unsalted SHA-256; new and changed passwords now use salted PBKDF2-HMAC-SHA256, and old hashes upgrade on successful login.
+- Backup now uses SQLite online backup and includes all files/photos under data.
+- Request body size is capped and basic response security headers are added.
+- HR/Accounts restriction added for employee/payroll/attendance/leave/department master data.
+
+Remaining limitations / items for IT validation:
+- LAN traffic is plain HTTP; do not expose port 8765 to the public internet. Use a VPN for remote access and a trusted private LAN only.
+- No independent penetration test or full real-browser/device acceptance test was performed here.
+- The built-in owner account still starts with admin123; change it immediately on first login.
+- Role/module mapping should be confirmed against your company's actual department structure before production.
+- The HTML demo is localStorage-based and is not a secure production backend.
+- Review audit logging, data retention, backup rotation/offsite backup and Windows file permissions before production deployment.

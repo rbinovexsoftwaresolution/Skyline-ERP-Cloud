@@ -1,0 +1,37 @@
+SKYLINE ERP v1.2.1 — MD COMMAND CENTRE & SECURITY / BACKUP ENHANCEMENTS
+
+- Preserved the existing main ERP visual design and department workspace styling.
+- Expanded the online Owner Overview into an MD command centre with the requested eight areas:
+  Company Overview, Project Monitoring, Department Performance, Approval Centre,
+  Business Development, Problem & Risk Alerts, MD's My Work, and Company Reports.
+- MD dashboard figures are derived from the existing project, accounts, CRM, inventory,
+  quality, risk and department workspace records. Department daily / weekly / monthly
+  report counters are calculated from live non-demo department submissions.
+- Added Owner dashboard shortcuts to configure / disable Google Authenticator 2FA,
+  inspect audit events and create a server backup.
+- Added optional Windows Task Scheduler setup for copying daily backups to a configured
+  Google Drive / OneDrive synced folder, NAS or external drive. Off-site copy requires
+  the user to choose and configure a destination; no cloud account or credentials are embedded.
+- Added six-hour local browser recovery snapshots and a manual JSON download in the
+  standalone / offline legacy dashboard.
+- The existing department workspace already includes first-login greeting logic and
+  selects a female-sounding installed English voice where available. The voice depends
+  on the Windows / browser voice pack; no voice file is bundled.
+- Bumped service-worker cache to v1.2.1 so updated screens replace cached v1.1 assets.
+
+VALIDATION
+- JavaScript syntax check: passed for all scripts in Skyline_ERP_Main.html and
+  QMS_Project/web/department_workspace.html.
+- Module CRUD smoke test: 196 / 196 checks passed across 39 modules.
+- Existing online/offline UI acceptance suite could not be completed in this environment:
+  the seeded employee test accounts were not present and the browser sandbox blocked
+  local HTTP / file navigation. Perform final acceptance on the target Windows PC.
+- Production server intentionally blocks startup while the factory owner password is
+  still the default admin123. Change it before production use.
+
+LIMITATIONS
+- Off-site backup is not active until SETUP_OFFSITE_BACKUP_TASK.bat is run and a real
+  synced cloud / NAS / external folder is selected.
+- Browser-local recovery snapshots are not a substitute for server database backups.
+- 2FA and server audit records require the online server; browser-only mode cannot
+  provide equivalent server-side security controls.

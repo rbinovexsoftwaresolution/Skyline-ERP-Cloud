@@ -1,0 +1,2 @@
+{ "firestore": { "rules": "firestore.rules" },
+  "hosting": { "public": "FIREBASE_HOSTING", "ignore": ["firebase.json","**/.*"] } }

@@ -1,0 +1,31 @@
+# Skyline ERP v1.5.0 - one-click cloud deploy on Render (free web service, no card).
+# Render dashboard -> New -> Blueprint -> pick your private GitHub repo -> fill the values marked "sync: false".
+services:
+  - type: web
+    name: skyline-erp
+    runtime: python
+    plan: free
+    buildCommand: python --version
+    startCommand: python QMS_Project/server_production.py --nobrowser
+    healthCheckPath: /api/ping
+    envVars:
+      - key: SKYLINE_CLOUD
+        value: "1"
+      - key: SKYLINE_SETUP_KEY          # Render makes a random key; read it in Environment, type it once on the first-run page
+        generateValue: true
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_SYNC_EMAIL
+        sync: false
+      - key: FIREBASE_SYNC_PASSWORD
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: GITHUB_TOKEN               # optional daily backup file (use a SEPARATE private repo)
+        sync: false
+      - key: GITHUB_REPO
+        sync: false

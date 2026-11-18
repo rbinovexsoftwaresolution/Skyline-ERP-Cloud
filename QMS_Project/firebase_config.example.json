@@ -1,0 +1,6 @@
+{
+  "projectId": "YOUR-FIREBASE-PROJECT-ID",
+  "apiKey": "YOUR-WEB-API-KEY",
+  "syncEmail": "erp-sync@yourcompany.com",
+  "syncPassword": "A-LONG-RANDOM-PASSWORD"
+}

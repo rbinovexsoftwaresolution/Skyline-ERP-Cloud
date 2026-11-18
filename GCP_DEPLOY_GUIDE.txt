@@ -1,0 +1,58 @@
+*** LEGACY GUIDE — NOT A v1.3.0 CLOUD SYNC INSTALLER ***
+This file describes an older Skyline_ERP_V5_GCP.zip and a standalone hosted server.
+It does not deploy the v1.3.0 package and does not synchronize a local database with a cloud database.
+For the supported v1.3.0 local-server + offsite-backup topology, read HYBRID_DEPLOYMENT_AND_UPGRADE_GUIDE.md.
+Do not follow the old V5 upload/install commands for this release.
+
+SKYLINE ERP - FREE ONLINE SERVER (Google Cloud Always Free + free HTTPS)
+=========================================================================
+You get:  https://yourname.duckdns.org   -> works from all 10 PCs and all 5 TVs, any place, nothing to install on them.
+Cost: Rs 0 if you stay inside the free limits below. A card is needed to open the Google Cloud account (verification).
+READ the "Free limits" section so you are not charged.
+
+STEP 1 - Free domain name (2 min)
+  duckdns.org -> sign in (Google) -> create a name, e.g. skylineerp  -> copy your TOKEN from the top of the page.
+
+STEP 2 - Google Cloud VM (10 min)
+  console.cloud.google.com -> create account / project -> Compute Engine -> Create instance:
+    Name: skyline-erp
+    Region: us-central1 (or us-west1 / us-east1)   <- ONLY these 3 are free
+    Machine: E2 -> e2-micro
+    Boot disk: Debian 12, Standard persistent disk, 30 GB (max free)
+    Firewall: tick "Allow HTTP traffic" AND "Allow HTTPS traffic"
+  Create.  (Network tier: choose Standard if asked. Ephemeral external IP is fine - DuckDNS follows it.)
+
+STEP 3 - Upload and install (5 min)
+  - On the VM row click "SSH" (browser window opens).
+  - In that window click the gear/"Upload file" and upload  Skyline_ERP_V5_GCP.zip
+  - Run:
+        sudo apt-get install -y unzip rsync
+        unzip Skyline_ERP_V5_GCP.zip
+        cd Skyline_ERP_V5_GCP/deploy
+        sudo bash install.sh YOURNAME YOUR-DUCKDNS-TOKEN
+  - Wait for "DONE". Open https://YOURNAME.duckdns.org
+
+STEP 4 - First login (do immediately)
+  Open the site -> owner sign-up page (setup key in QMS_Project/setup_key.txt). Then create users and TV users (role TV).
+  Because this is on the internet, use a LONG password. Wrong passwords lock that IP for 60 s after 5-8 tries.
+
+STEP 5 - TVs
+  Open the https address in the TV browser, or an Android TV box / Fire Stick / mini PC browser (full-screen), log in with a TV user.
+
+FREE LIMITS (Google Cloud Always Free - figures from memory/search, verify on cloud.google.com/free)
+  - 1 e2-micro VM, only in us-west1 / us-central1 / us-east1
+  - 30 GB standard persistent disk
+  - 1 GB/month free outbound traffic from the US VM to the internet (traffic to India counts; I could not re-verify this exact figure today - check cloud.google.com/free).
+    -> This app is small, but 5 TVs refreshing all day + 10 PCs can pass 1 GB.  Watch Billing -> Reports.
+       If you pass it, cost is small (a few cents per extra GB) but NOT zero. Set a Budget alert at Rs 100 (Billing -> Budgets & alerts).
+  - Do NOT add a static IP, extra disks, snapshots or more VMs (those cost money).
+
+BACKUPS (very important - the VM disk is the only copy)
+  - Automatic daily zip on the VM (last 14 kept).
+  - Download to your PC regularly: edit and run deploy\DOWNLOAD_BACKUP_TO_PC.bat (needs Google Cloud CLI), or use the SSH window's "Download file".
+  - Test a restore (Owner -> Backup/Restore) on a spare copy before relying on it.
+
+UPDATING THE APP LATER
+  Upload new zip, unzip, run  sudo bash install.sh YOURNAME TOKEN  again. The data folder is not touched.
+
+NOT TESTED (be honest): install.sh was syntax-checked only (no real Google VM here). server.py + backup + per-client lockout behind the proxy were tested on Linux. No penetration test has been done on this app; keep passwords strong and do not store highly sensitive data until an IT person reviews it.

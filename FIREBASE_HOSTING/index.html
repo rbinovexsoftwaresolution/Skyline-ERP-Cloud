@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skyline ERP</title>
+<body style="font-family:Segoe UI,Arial,sans-serif;max-width:480px;margin:14vh auto;padding:0 18px;text-align:center">
+<h2>SKYLINE PROJECT &amp; ENGINEERS</h2><p id=m>Opening Skyline ERP...</p>
+<script>
+// EDIT: your Firebase project id and web API key (same as firebase_config.json)
+const PID="YOUR-FIREBASE-PROJECT-ID",KEY="YOUR-WEB-API-KEY";
+fetch("https://firestore.googleapis.com/v1/projects/"+PID+"/databases/(default)/documents/skyline_backup/link?key="+KEY)
+.then(r=>r.json()).then(j=>{const u=j.fields.url.stringValue;if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u))throw 0;location.replace(u)})
+.catch(()=>{document.getElementById("m").textContent="The company server is offline right now. Please try again in a few minutes."});
+</script></html>

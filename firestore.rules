@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only the sync account may read/write backups. Change the email to yours.
+    match /skyline_backup/{doc} {
+      allow read, write: if request.auth != null && request.auth.token.email == 'erp-sync@yourcompany.com';
+    }
+    // The current online link is not secret (the app still needs a login), so the Firebase address can read it.
+    match /skyline_backup/link { allow get: if true; }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

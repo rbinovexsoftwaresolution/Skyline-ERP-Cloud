@@ -1,0 +1,19 @@
+SKYLINE ERP v1.2.0 — ORIGINAL PACKAGE PRESERVATION CHECK
+
+Compared the previous Skyline_ERP_v1.1.1_UI_MERGED_FINAL.zip against this v1.2.0 release by SHA-256.
+
+- Original package files found in previous release: 97
+- Original files preserved byte-for-byte: 86
+- Original files intentionally updated: 11
+- Original files missing from new release: 0
+
+Intentional updates:
+- Skyline_ERP_Main.html — version and post-login department-workspace routing.
+- QMS_Project/web/index.html — version and post-login routing (keeps standalone/offline and TV flows on their legacy route).
+- QMS_Project/web/sw.js — v1.2.0 service-worker cache includes the new workspace.
+- QMS_Project/server.py — department workspace data/API, roles, approvals, department creation and sample feed.
+- QMS_Project/server_production.py — same additive department workspace API and roles in hardened server.
+- tests/v7test.py and tests/v8test.py — service-worker cache expectation updated to v1.2.0.
+- README.txt, FINAL_HANDOVER.md, FINAL_TEST_REPORT.txt and PACKAGE_SHA256_MANIFEST.json — release documentation and hashes updated.
+
+All other original project files, including legacy module definitions, finance core, deployment scripts and TV assets, were retained byte-for-byte. New department workspace HTML, guide, tests and release notes were added separately.

@@ -1,0 +1,49 @@
+SKYLINE ERP v1.1.1 - PRODUCTION RELEASE
+=======================================
+
+NEW
+1. MY PERSONAL PAD (every dashboard)
+   - Owner, HR, Department Owner and Employee dashboards now have a private sticky-note pad.
+   - Only the logged-in person can read, edit, pin or delete their notes. Not even the Owner or HR can see another person's pad (server-enforced, per user ID).
+   - 4 colours, pin, edit, delete. Max 1000 characters per note, 200 notes per person.
+   - Also shown on the legacy full-UI dashboards. TV accounts have no pad.
+2. CUTE DAILY GREETING (first login of the day)
+   - Every user (Owner, HR, Department Owner, Employee) is greeted once per day, the first time they sign in that day, with a friendly, cute female-sounding voice message and a pink greeting card with their first name.
+   - "Once per day" is recorded on the server per user, so signing in from a second PC or phone the same day does not repeat it. The Greeting button on the dashboard replays it any time.
+   - Message rotates daily; it also mentions waiting approvals / new notifications.
+   - Voice comes from the voices installed in the PC / browser (Windows: Microsoft Heera / Zira / Aria / Jenny work best; Chrome and Edge online voices sound best). If the browser blocks automatic sound, it speaks on the first click or key press.
+
+FIXES FROM THE OWNER / EMPLOYEE REVIEW
+3. Real approvals: an Employee can no longer mark a record Approved / Rejected or type an "Approved By" name. Only a Department Owner (own department), HR or the Owner can. Nobody can approve their own request. "Approved By" is stamped automatically with the approver's real name. (Modules: Approvals, Leave, Document Control, Engineering, Purchase Requisition.)
+4. Module permissions:
+   - Accounts vouchers can be created only by the Accounts/Finance department (and Owner).
+   - Employee master and Attendance: HR only. Payroll: HR and Accounts. Salary data is no longer visible to Accounts staff through the Employee master.
+   - Leave: any employee can apply for leave; only HR / Owner approve.
+   - Edit / delete: only your own record, or any record of your department if you are its Department Owner. Colleagues in the same department can no longer edit or delete each other's records.
+5. Data validation (server side): numeric fields must be numbers and not negative; Progress % 0-100; From/To and Start/End dates in order; Done Qty cannot exceed Target Qty; GRN Accepted + Rejected cannot exceed Qty Received; Employee ID must be unique; one payroll per employee per month.
+6. Payroll Net Pay is calculated automatically (Basic + Allowances - Deductions).
+
+UNCHANGED / KNOWN LIMITS (be honest with the team)
+- Store & Inventory (simple list) and Finance Core stock ledger are still two separate stores. GRN / Material Issue do not yet move stock automatically. Use Finance Core for the stock ledger.
+- No overtime, shift, PF/ESI, expense-claim or gate-pass modules yet.
+- Overnight shifts are allowed (Out Time earlier than In Time is NOT rejected).
+- Browser/voice behaviour depends on the PC. Test the greeting once on the real Windows PC.
+- Existing records created before this version keep working; old data is not changed. Rules apply to new saves.
+
+TESTING DONE (isolated fresh database)
+- v1.1.1 new tests 48/48; module CRUD 196/196 (39 modules); API 67/67; Department workspace 27/27; Finance HTTP 25/25; Feedback 11/11; V7/V8 compatibility 20/20.
+- JavaScript syntax check passed for all pages. Headless-browser check (Owner, HR, Department Owner, Employee): personal pad shown and saving on each dashboard, greeting card + female voice picked on first login, no greeting on reload the same day, no JavaScript errors. Real Windows PC voice/sound still needs one manual check.
+
+BEFORE GOING LIVE
+1. Run QMS_Project/START_SERVER.bat once, log in as Owner (ID blank, password admin123) and CHANGE THE PASSWORD. Enable 2FA.
+2. Then use PRODUCTION_ADDONS/start_production_windows.bat (it refuses to start while the factory password is still admin123).
+3. Create departments, then Department Owner and Employee logins (Department Logins).
+4. Run SETUP_OFFSITE_BACKUP_TASK.bat and choose a synced / NAS / external folder.
+5. Take a backup and test the restore on a spare copy.
+
+ADDENDUM (same release): the personal pad also appears in the double-click files (1_DEMO_double_click.html, Skyline_ERP_Main.html) and in offline mode. Without the server, notes are saved in that browser only (private to that user ID on that PC). With the server (START_SERVER.bat), notes are saved in the database and follow the user to any PC.
+If you still see the old screen after updating, press Ctrl+F5 once (the browser keeps an old cached copy).
+
+ADDENDUM 2: Greeting reliability. Browsers often block voice until the user clicks once after the page opens. Now: the pink card stays visible with "Tap here to hear your greeting"; any click/key press plays it. The day is marked as "greeted" only after the voice has really started, so if you never heard it, you are greeted again at the next login/refresh that day.
+
+ADDENDUM 3: Personal pad redesigned - modern card with colour-tinted composer, colour dots, pin toggle, character counter, masonry sticky-note grid with soft gradients, hover actions (edit / pin / delete), "x min ago" time, empty-state illustration, mobile friendly. Ctrl+Enter saves. Department sticky notes got matching rounded styling.

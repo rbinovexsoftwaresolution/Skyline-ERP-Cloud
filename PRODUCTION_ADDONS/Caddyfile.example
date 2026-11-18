@@ -1,0 +1,8 @@
+# Replace erp.example.com with your DNS name. Caddy obtains and renews HTTPS certificates.
+erp.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8765 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

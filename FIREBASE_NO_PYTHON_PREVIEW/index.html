@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skyline ERP</title>
+<style>
+:root{--bg:#f4f7fb;--c:#fff;--t:#16213a;--m:#667;--p:#2563eb;--b:#d9e1ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--c:#182036;--t:#e8eefc;--m:#9aa8c7;--b:#2a3556}}
+*{box-sizing:border-box}body{margin:0;font:15px Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;gap:10px;align-items:center;padding:12px 16px;background:var(--c);border-bottom:1px solid var(--b)}header b{flex:1}
+main{max-width:900px;margin:18px auto;padding:0 14px}.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:16px;margin-bottom:14px}
+input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--b);background:var(--c);color:var(--t)}button{background:var(--p);color:#fff;border:0;cursor:pointer}button.s{background:none;color:var(--p);border:1px solid var(--p)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:#e0e7ff;color:#1e3a8a}.off{background:#fde68a;color:#78350f}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--b)}.m{color:var(--m)}
+</style>
+<header><b>SKYLINE PROJECT &amp; ENGINEERS</b><span id=net class=pill></span><span id=who class=m></span><button class=s id=out hidden>Sign out</button></header>
+<main id=app>Loading...</main>
+<script type=module>
+// ===== EDIT THESE 2 THINGS =====
+const FIREBASE_CONFIG={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",appId:"YOUR_APP_ID"};
+const OWNER_EMAIL="owner@yourcompany.com"; // must match firestore.rules
+const DEPTS=["Quality","Production","Stores","Purchase","Accounts","HR","Design","Safety","Dispatch","Sales","Maintenance","Common"];
+const V="10.14.1",G="https://www.gstatic.com/firebasejs/"+V+"/";
+const {initializeApp}=await import(G+"firebase-app.js");
+const A=await import(G+"firebase-auth.js"),F=await import(G+"firebase-firestore.js");
+const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app);
+const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); // offline storage
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let unsub=[],ME=null;const clear=()=>{unsub.forEach(u=>u());unsub=[]};
+function net(pending){const n=$("#net"),on=navigator.onLine;n.textContent=on?(pending?"Syncing...":"Online"):"Offline - saved on this device";n.className="pill"+(on?"":" off")}
+addEventListener("online",()=>net());addEventListener("offline",()=>net());net();
+$("#out").onclick=()=>A.signOut(auth);
+
+// ---- sign in (email link: no password) ----
+if(A.isSignInWithEmailLink(auth,location.href)){let e=localStorage.getItem("sky_email")||prompt("Confirm your email");try{await A.signInWithEmailLink(auth,e,location.href);localStorage.removeItem("sky_email");history.replaceState({},"",location.pathname)}catch(x){alert("Link expired or invalid. Request a new one.")}}
+function loginView(msg){clear();$("#out").hidden=true;$("#who").textContent="";$("#app").innerHTML=`<div class=card><h2>Sign in</h2><p class=m>Enter your email. A sign-in link will be sent. New people can sign in, but see nothing until the owner approves.</p><div class=row><input id=em type=email placeholder="you@company.com" size=30><button id=go>Send sign-in link</button></div><p id=msg class=m>${esc(msg||"")}</p></div>`;
+$("#go").onclick=async()=>{const e=$("#em").value.trim().toLowerCase();if(!e)return;try{await A.sendSignInLinkToEmail(auth,e,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem("sky_email",e);$("#msg").textContent="Link sent. Open it on this same device."}catch(x){$("#msg").textContent="Could not send: "+x.code}}}
+A.onAuthStateChanged(auth,async u=>{clear();if(!u)return loginView();
+ const email=u.email.toLowerCase();$("#who").textContent=email;$("#out").hidden=false;const ref=F.doc(db,"members",email);
+ let s;try{s=await F.getDoc(ref)}catch(x){s=null}
+ if(!s||!s.exists()){try{await F.setDoc(ref,email===OWNER_EMAIL?{email,role:"owner",dept:"All",status:"approved"}:{email,role:"emp",dept:"",status:"pending",at:F.serverTimestamp()})}catch(x){}}
+ unsub.push(F.onSnapshot(ref,d=>{ME=d.data();if(!ME)return;net(d.metadata.hasPendingWrites);route()}))});
+function route(){clear2();if(ME.status==="pending")return $("#app").innerHTML=`<div class=card><h2>Waiting for owner approval</h2><p class=m>You are signed in as ${esc(ME.email)}. The owner will give you a department and access. Open this page again after approval.</p></div>`;
+ if(ME.status!=="approved")return $("#app").innerHTML=`<div class=card><h2>Access not given</h2><p class=m>Please contact the owner.</p></div>`;
+ ME.role==="owner"?ownerView():workView()}
+let sub2=[];const clear2=()=>{sub2.forEach(u=>u());sub2=[]};
+
+// ---- owner: approve people, see all work ----
+function ownerView(){$("#app").innerHTML=`<div class=card><h2>Approvals</h2><div id=mem class=m>Loading...</div></div><div class=card><h2>All department work</h2><div id=all class=m>Loading...</div></div>`;
+ sub2.push(F.onSnapshot(F.collection(db,"members"),q=>{const L=q.docs.map(d=>d.data()).filter(m=>m.role!=="owner");$("#mem").innerHTML=L.length?`<table><tr><th>Email</th><th>Status</th><th>Department</th><th>Role</th><th></th></tr>${L.map(m=>`<tr><td>${esc(m.email)}</td><td>${esc(m.status)}</td><td><select data-d="${esc(m.email)}">${DEPTS.map(d=>`<option ${d===m.dept?"selected":""}>${d}</option>`).join("")}</select></td><td><select data-r="${esc(m.email)}"><option value=emp ${m.role==="emp"?"selected":""}>Employee</option><option value=dept_owner ${m.role==="dept_owner"?"selected":""}>Dept Owner</option></select></td><td><button data-a="${esc(m.email)}">Approve</button> <button class=s data-x="${esc(m.email)}">Reject</button></td></tr>`).join("")}</table>`:"No one has requested access yet.";
+  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>F.updateDoc(F.doc(db,"members",b.dataset.a),{status:"approved",dept:document.querySelector(`[data-d="${b.dataset.a}"]`).value,role:document.querySelector(`[data-r="${b.dataset.a}"]`).value}));
+  document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>F.updateDoc(F.doc(db,"members",b.dataset.x),{status:"rejected"}))}));
+ sub2.push(F.onSnapshot(F.collection(db,"work"),q=>{const L=q.docs.map(d=>d.data()).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0));$("#all").innerHTML=L.length?`<table><tr><th>Dept</th><th>Title</th><th>Priority</th><th>Status</th><th>By</th></tr>${L.map(w=>`<tr><td>${esc(w.dept)}</td><td>${esc(w.title)}</td><td>${esc(w.priority)}</td><td>${esc(w.status)}</td><td>${esc(w.by)}</td></tr>`).join("")}</table>`:"No work yet."}))}
+
+// ---- department workspace ----
+function workView(){$("#app").innerHTML=`<div class=card><h2>${esc(ME.dept)} - Work Board</h2><div class=row><input id=t placeholder="Work title" size=30><select id=p><option>Normal</option><option>High</option><option>Critical</option><option>Low</option></select><button id=add>Add</button></div></div><div class=card id=list class=m>Loading...</div>`;
+ $("#add").onclick=async()=>{const t=$("#t").value.trim();if(!t)return;await F.addDoc(F.collection(db,"work"),{title:t.slice(0,200),priority:$("#p").value,status:"Open",dept:ME.dept,by:ME.email,at:F.serverTimestamp()});$("#t").value=""};
+ sub2.push(F.onSnapshot(F.query(F.collection(db,"work"),F.where("dept","==",ME.dept)),q=>{net(q.metadata.hasPendingWrites);const L=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at?.seconds||9e9)-(a.at?.seconds||9e9));
+  $("#list").innerHTML=L.length?`<table><tr><th>Title</th><th>Priority</th><th>By</th><th>Status</th></tr>${L.map(w=>`<tr><td>${esc(w.title)}</td><td>${esc(w.priority)}</td><td>${esc(w.by)}</td><td><select data-s="${w.id}">${["Open","In Progress","Done"].map(s=>`<option ${s===w.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`:"No work items yet.";
+  document.querySelectorAll("[data-s]").forEach(s=>s.onchange=()=>F.updateDoc(F.doc(db,"work",s.dataset.s),{status:s.value}))}))}
+</script></html>

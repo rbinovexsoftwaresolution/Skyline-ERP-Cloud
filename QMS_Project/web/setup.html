@@ -118,10 +118,10 @@ button.soft{background:#eaf0fb;color:#1d3a73;box-shadow:none}button.soft:hover{b
 
   <div id="p3" class="hide">
    <h2>Choose your password</h2><p class="sub">This is the key to the whole company. Make it one only you know.</p>
-   <div class="field"><label>Password</label><div class="pwwrap"><input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" maxlength="100" style="padding-right:70px"><button type="button" id="eye">Show</button></div>
+   <div class="field"><label>Password</label><div class="pwwrap"><input id="pw" name="skyline_owner_create_password" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="At least 8 characters" maxlength="100" style="padding-right:70px"><button type="button" id="eye">Show</button></div>
     <div class="meter"><i id="meter"></i></div>
     <div class="rules"><span id="r1">8+ characters</span><span id="r2">a letter</span><span id="r3">a number</span><span id="r4">a symbol or capital (stronger)</span></div></div>
-   <div class="field"><label>Confirm password</label><input id="pw2" type="password" autocomplete="new-password" placeholder="Type it again" maxlength="100"></div>
+   <div class="field"><label>Confirm password</label><input id="pw2" name="skyline_owner_confirm_password" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Type it again" maxlength="100"></div>
    <div class="err" id="e3"></div>
    <div class="actions"><button class="ghost" id="back3">← Back</button><button id="b3">Create my account ✓</button></div>
   </div>
@@ -153,8 +153,7 @@ button.soft{background:#eaf0fb;color:#1d3a73;box-shadow:none}button.soft:hover{b
 </section>
 <div class="toast hide" id="toast"></div>
 
-<script>
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+<script>const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN='',ME={},CO='',PREFIX='',OWNERNAME='',muted=false;
 try{muted=localStorage.getItem('sky_mute')==='1'}catch(e){}
 function toast(t,ms=2800){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),ms)}
@@ -162,7 +161,6 @@ async function post(path,body,tok){const r=await fetch(path+(tok?'?tok='+encodeU
 async function get(path,tok){const r=await fetch(path+(tok?(path.includes('?')?'&':'?')+'tok='+encodeURIComponent(tok):''));let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Error(j.e||'Something went wrong ('+r.status+')');return j}
 function show(id){document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('on',s.id===id))}
 
-/* ===================== sound (all synthesised in the browser, no files) ===================== */
 let AC=null;
 function ctx(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
 function reverb(c){const len=Math.floor(c.sampleRate*1.9),b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const cv=c.createConvolver();cv.buffer=b;return cv}
@@ -178,10 +176,8 @@ function speak(text,delay){if(muted||!('speechSynthesis' in window))return;const
 function setMute(v){muted=v;try{localStorage.setItem('sky_mute',v?'1':'0')}catch(e){}document.querySelectorAll('.mute').forEach(b=>b.textContent=v?'🔇 Sound off':'🔊 Sound on');if(v&&window.speechSynthesis)speechSynthesis.cancel()}
 document.querySelectorAll('.mute').forEach(b=>b.onclick=()=>setMute(!muted));setMute(muted);
 
-/* ===================== confetti ===================== */
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cv=$('#confetti'),g=cv.getContext('2d');const fit=()=>{cv.width=innerWidth;cv.height=innerHeight};fit();const cols=['#7fb0ff','#ffd166','#5eead4','#ff8fab','#ffffff','#a78bfa'];const P=Array.from({length:150},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,w:6+Math.random()*7,h:9+Math.random()*9,vx:-1.2+Math.random()*2.4,vy:2+Math.random()*3.6,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.random()*cols.length|0]}));let f=0;(function step(){g.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.globalAlpha=Math.max(0,1-f/230);g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()});if(++f<240)requestAnimationFrame(step);else g.clearRect(0,0,cv.width,cv.height)})()}
 
-/* ===================== sign-up flow ===================== */
 let cur=1;
 function goStep(n){cur=n;[1,2,3].forEach(i=>{$('#p'+i).classList.toggle('hide',i!==n);$('#d'+i).className=i<n?'done':i===n?'cur':''});tick();const f=$('#p'+n).querySelector('input,select');if(f)setTimeout(()=>f.focus(),60)}
 function fail(id,msg){$(id).textContent=msg;errTone()}
@@ -200,7 +196,7 @@ $('#eye').onclick=()=>{const t=$('#pw').type==='password';$('#pw').type=$('#pw2'
 function score(p){const r1=p.length>=8,r2=/[A-Za-z]/.test(p),r3=/\d/.test(p),r4=/[^A-Za-z0-9]/.test(p)||(/[a-z]/.test(p)&&/[A-Z]/.test(p));[['#r1',r1],['#r2',r2],['#r3',r3],['#r4',r4]].forEach(([s,v])=>$(s).classList.toggle('ok',v));let s=(r1?1:0)+(r2?1:0)+(r3?1:0)+(r4?1:0)+(p.length>=12?1:0);return{s,ok:r1&&r2&&r3}}
 $('#pw').addEventListener('input',()=>{const {s}=score($('#pw').value),m=$('#meter');m.style.width=($('#pw').value?Math.max(12,s*20):0)+'%';m.style.background=s<=2?'#d74b55':s===3?'#d28b13':'#0d9b70'});
 $('#b3').onclick=async()=>{$('#e3').textContent='';const p=$('#pw').value;if(!score(p).ok)return fail('#e3','Use at least 8 characters with letters and numbers.');if(p!==$('#pw2').value)return fail('#e3','The two passwords do not match.');
- ctx(); // this click is the user gesture that lets the browser play the welcome sound
+ ctx();
  $('#b3').disabled=true;$('#b3').textContent='Creating…';
  try{const j=await post('/api/setup/owner',{key:$('#key').value,name:$('#name').value.trim(),prefix:$('#prefix').value,company:$('#company').value.trim(),title:$('#title').value.trim(),email:$('#email').value.trim(),phone:$('#phone').value.trim(),password:p});
   TOKEN=j.t;OWNERNAME=j.name;PREFIX=j.prefix;CO=j.company;celebrate()}
@@ -214,11 +210,9 @@ $('#startWizard').onclick=()=>{tick();startWizard()};
 $('#skipAll').onclick=async()=>{try{await post('/api/onboarding',{k:'wizard_done'},TOKEN)}catch(e){}openDash()};
 function openDash(){try{speechSynthesis.cancel()}catch(e){}location.href='/department_workspace.html#tok='+encodeURIComponent(TOKEN)}
 
-/* ===================== onboarding wizard ===================== */
 const STEPS=['Departments','Team','Protect','Finish'];
 let W=0,DEPTS=[],KEEP=new Set(),MADE=[],BACKED='';
-async function startWizard(){show('s-wizard');try{const d=await get('/api/dept/workspace',TOKEN);DEPTS=d.departments||[];KEEP=new Set(DEPTS)}catch(e){toast(e.message)}W=0;drawWiz()}
-function drawSteps(){$('#wsteps').innerHTML=STEPS.map((s,i)=>`<div class="${i<W?'done':i===W?'cur':''}">${i+1}. ${s}</div>`).join('')}
+async function startWizard(){show('s-wizard');try{const d=await get('/api/dept/workspace',TOKEN);DEPTS=d.departments||[];KEEP=new Set(DEPTS)}catch(e){toast(e.message)}W=0;drawWiz()}function drawSteps(){$('#wsteps').innerHTML=STEPS.map((s,i)=>`<div class="${i<W?'done':i===W?'cur':''}">${i+1}. ${s}</div>`).join('')}
 function drawWiz(){drawSteps();const b=$('#wbody');$('#wback').style.visibility=W===0||W===3?'hidden':'visible';$('#wskip').style.display=(W===1||W===2)?'':'none';$('#wnext').textContent=W===3?'Open my dashboard →':W===2?'Continue →':'Next →';$('#wnext').disabled=false;
  if(W===0){b.innerHTML=`<h2>Which departments do you run?</h2><p class="sub">Tap to keep or switch off. You can change this any time under <b>Department Setup</b>.</p><div class="chips" id="chips"></div><div class="addrow"><input id="newd" placeholder="Add your own, e.g. Fabrication" maxlength="60"><button class="soft" id="addd">＋ Add</button></div><div class="err" id="we"></div>`;paintChips();$('#addd').onclick=addDept;$('#newd').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addDept()}}}
  if(W===1){const opts=[...KEEP].map(d=>`<option>${esc(d)}</option>`).join('');b.innerHTML=`<h2>Add your first team login</h2><p class="sub">Create a Department Owner (department head), HR or Employee login. You can add many more later in <b>Department Logins</b>.</p>

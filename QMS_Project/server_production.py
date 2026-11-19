@@ -47,7 +47,7 @@ def gs(c,k):
     r=c.execute('select v from s where k=?',(k,)).fetchone();return r[0] if r else ''
 def ss(c,k,v):c.execute('insert or replace into s values(?,?)',(k,v));c.commit()
 
-DEPT_KINDS={'daily_report','weekly_report','task','safety_inspection','hazard','meeting_action','quality_ncr','production_log','maintenance','purchase_request','dispatch','leave_request','expense_request','design_change','stock_request','sales_followup','training','handover'}
+DEPT_KINDS={'daily_report','weekly_report','task','safety_inspection','hazard','meeting_action','quality_ncr','production_log','maintenance','purchase_request','dispatch','leave_request','expense_request','design_change','stock_request','sales_followup','training','handover','inspection_report','calibration','customer_complaint','audit_action','rework_rejection','tool_die','grn_receipt','material_issue','vendor_evaluation','po_followup','invoice_followup','payment_followup','recruitment','attendance_exception','appraisal','incident_report','ppe_issue','work_permit','fire_drill','gate_pass','drawing_release','quotation','breakdown','lubrication','shift_plan','tender'}
 DEPT_PRIORITIES={'Low','Normal','High','Critical'}
 DEPT_STATUSES={'Open','In Progress','Waiting','Completed','Cancelled'}
 MD_KINDS=('task','followup','decision')
@@ -79,6 +79,7 @@ def dept_init(c):
     _mc={x['name'] for x in c.execute('pragma table_info(dept_meetings)')}
     if 'target' not in _mc:c.execute("ALTER TABLE dept_meetings ADD COLUMN target TEXT NOT NULL DEFAULT ''")
     if 'decided_by' not in _mc:c.execute("ALTER TABLE dept_meetings ADD COLUMN decided_by TEXT NOT NULL DEFAULT ''")
+    if 'from_uid' not in {x['name'] for x in c.execute('pragma table_info(dept_notifs)')}:c.execute("ALTER TABLE dept_notifs ADD COLUMN from_uid TEXT NOT NULL DEFAULT ''")  # v1.5.1: who sent it (for quick reply)
     defaults=['Quality','Production','Stores','Purchase','Accounts','HR','Design','Safety','Dispatch','Sales','Maintenance','Common']
     have={str(json.loads(r['d']).get('Department Name','')).casefold() for r in c.execute("select d from r where m='dept'")}
     for name in defaults:
@@ -111,7 +112,7 @@ def dept_init(c):
 
 def notify_users(c,uids,title,body='',kind='info',ref=0,skip=''):
     for u in sorted(set(x for x in uids if x and x!=skip)):
-        c.execute('insert into dept_notifs(uid,title,body,kind,ref_id) values(?,?,?,?,?)',(u,str(title)[:140],str(body)[:400],kind,int(ref or 0)))
+        c.execute('insert into dept_notifs(uid,title,body,kind,ref_id,from_uid) values(?,?,?,?,?,?)',(u,str(title)[:140],str(body)[:400],kind,int(ref or 0),str(skip or '')))
 def approvers_for(c,target):
     """Who must be told about a request addressed to `target` ('Owner' or a department name)."""
     if target=='Owner':return ['owner']
@@ -568,7 +569,9 @@ class H(http.server.BaseHTTPRequestHandler):
                 d=json.loads(r['d'])
                 if r['m']=='cust':d={k:v for k,v in d.items() if k in('Rating','Type','Status','Date','Department')}
                 o.setdefault(r['m'],[]).append(dict(d,id=r['id'],_t=r['t']))
-            c.close();return s.out({'d':o,'f':{}})
+            try:mt=json.loads(gs(c,'tv_maint') or '{}')
+            except Exception:mt={}
+            c.close();return s.out({'d':o,'f':{},'maint':{'on':bool(mt.get('on')),'msg':str(mt.get('msg',''))[:300]}})
         if p=='/api/audit' and w['role']=='owner':
             L=[dict(r) for r in c.execute('select ts,uid,act,m,rid,info from a order by id desc limit 1000')];c.close();return s.out(L)
         if w['role']!='owner' and not(w['role']=='tv' and p=='/api/slides'):c.close();return s.out({'e':'denied'},code=403)
@@ -776,6 +779,27 @@ class H(http.server.BaseHTTPRequestHandler):
                 c.execute('update dept_meetings set approval_status=?,decided_by=? where id=?',(decision,uid,mid))
                 notify_users(c,[row['created_by']],'Meeting '+decision.lower()+': '+row['title'],('Owner' if role=='owner' else dept)+' decided · '+row['meeting_date']+' '+row['meeting_time'],'meeting_result',mid)
                 c.commit();c.close();aud(uid,'meeting '+decision.lower(),'dept_meetings',mid);return s.out({'ok':1})
+            if p=='/api/dept/notifs/delete':   # v1.5.1: dismiss one notification, or clear all read ones (all=1 -> clear everything)
+                if role=='tv':c.close();return s.out({'e':'denied'},code=403)
+                try:nid=int(j.get('id',0) or 0)
+                except Exception:nid=0
+                if nid:c.execute('delete from dept_notifs where id=? and uid=?',(nid,uid))
+                elif j.get('all'):c.execute('delete from dept_notifs where uid=?',(uid,))
+                else:c.execute('delete from dept_notifs where uid=? and is_read=1',(uid,))
+                c.commit();c.close();return s.out({'ok':1})
+            if p=='/api/dept/notifs/reply':    # v1.5.1: short reply to the person who sent the notification
+                if role=='tv':c.close();return s.out({'e':'denied'},code=403)
+                try:nid=int(j.get('id',0) or 0)
+                except Exception:nid=0
+                txt=str(j.get('text','')).strip()[:300]
+                if not txt:c.close();return s.out({'e':'Write a short reply first'},code=400)
+                n=c.execute('select * from dept_notifs where id=? and uid=?',(nid,uid)).fetchone()
+                if not n:c.close();return s.out({'e':'Notification not found'},code=404)
+                to=n['from_uid'] if 'from_uid' in n.keys() else ''
+                if not to or to==uid or not c.execute('select 1 from u where uid=?',(to,)).fetchone() and to!='owner':c.close();return s.out({'e':'This is an automatic message - there is nobody to reply to'},code=400)
+                notify_users(c,[to],'Reply from '+(w.get('name') or uid)+': '+str(n['title'])[:60],txt,'reply',nid,skip=uid)
+                c.execute('update dept_notifs set is_read=1 where id=? and uid=?',(nid,uid))
+                c.commit();c.close();aud(uid,'notification reply','dept_notifs',nid);return s.out({'ok':1})
             if p=='/api/dept/notifs/read':
                 if role=='tv':c.close();return s.out({'e':'denied'},code=403)
                 nid=int(j.get('id',0) or 0)
@@ -1067,6 +1091,8 @@ class H(http.server.BaseHTTPRequestHandler):
             c.execute('insert into f(r,n,s) values(?,?,?)',(q['r'][0],q['n'][0],sn));c.commit();c.close();return s.out({})
         if p=='/api/slides':
             json.loads(b);ss(c,'slides',b.decode());c.close();return s.out({})
+        if p=='/api/tv/maint':   # v1.5.1: owner switches the TV display into maintenance mode
+            j=json.loads(b);ss(c,'tv_maint',json.dumps({'on':bool(j.get('on')),'msg':str(j.get('msg',''))[:300]}));c.close();aud('owner','tv maintenance '+('on' if j.get('on') else 'off'));return s.out({'ok':1})
         if p=='/api/pw':
             j=json.loads(b)
             if not pw_check(gs(c,'pw'),j.get('o','')) or len(j.get('p',''))<6:c.close();return s.out({'e':1},code=400)

@@ -55,7 +55,7 @@ def is_missing(ex):
         body=ex.read().decode('utf-8','ignore')
     except Exception:
         body=''
-    return '/documents/skyline_backup/' in body and 'not found' in body.lower()
+    return ex.code == 404
 
 def read_meta(cf,tok):
     try:

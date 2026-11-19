@@ -35,7 +35,7 @@
 .notes .note{border-radius:16px!important;box-shadow:0 10px 26px #17233714!important;border:0!important;transition:transform .2s}.notes .note:hover{transform:translateY(-3px)}
 .pbar{height:8px;background:#e8edf5;border-radius:99px;overflow:hidden;min-width:90px}.pbar i{display:block;height:100%;background:var(--blue);border-radius:99px}.pbar.ok i{background:var(--green)}.pbar.bad i{background:var(--red)}.stars{color:#d28b13;letter-spacing:1px;white-space:nowrap}.rowact{display:flex;gap:6px;flex-wrap:wrap}.mdsel{border:1px solid #dce3ed;border-radius:8px;padding:5px 6px;background:#fff;font-size:12px}
 /* v1.3.1 layout fixes */.padempty{column-span:all}.grid .stat b{font-size:clamp(17px,1.5vw,24px);line-height:1.25;overflow-wrap:anywhere}.brandlogo{display:block;width:calc(100% - 20px);max-height:120px;margin:4px 10px 12px;padding:8px;background:#fff;border-radius:14px;object-fit:contain}html{-webkit-text-size-adjust:100%}</style><link rel="stylesheet" href="/live.css"></head><body>
-<div class="shell"><aside class="side"><div class="brand"><img class="brandlogo" src="/logo.png" alt="" onerror="this.remove()">SKYLINE ERP<small>DEPARTMENT WORKSPACE</small></div><div class="userbox"><b id="sideName">Loading…</b><small id="sideDept"></small></div><div id="nav"></div><div class="sidefoot"><button id="awakeBtn" onclick="toggleWake()">☀ Keep screen awake</button><button id="idleBtn" onclick="toggleIdle()">◐ Idle screen: On</button><button id="soundBtn" onclick="enableSound()">♫ Standby sound: Off</button><button onclick="logout()">↪ Logout</button></div></aside><main class="main"><header class="top"><div><h1 id="pageTitle">Department Workspace</h1><div class="sub" id="pageSub">Loading your workspace…</div></div><div class="topright"><button class="bell" id="bellBtn" onclick="toggleBell(event)" aria-label="Notifications" title="Notifications">🔔<span id="bellBadge" class="badge hide">0</span></button><div id="bellPanel" class="bellpanel hide"></div><span id="rolePill" class="pill"></span><span id="demoPill" class="pill demo">SAMPLE DATA INCLUDED</span></div></header><div id="app"></div></main></div>
+<div class="shell"><aside class="side"><div class="brand"><div class="lg skylogo" style="--s:88px"><img src="/logo.png" alt="" onerror="this.remove()"></div>SKYLINE ERP<small>DEPARTMENT WORKSPACE</small></div><div class="userbox"><b id="sideName">Loading…</b><small id="sideDept"></small></div><div id="nav"></div><div class="sidefoot"><button id="awakeBtn" onclick="toggleWake()">☀ Keep screen awake</button><button id="idleBtn" onclick="toggleIdle()">◐ Idle screen: On</button><button id="soundBtn" onclick="enableSound()">♫ Standby sound: Off</button><button onclick="logout()">↪ Logout</button></div></aside><main class="main"><header class="top"><div><h1 id="pageTitle">Department Workspace</h1><div class="sub" id="pageSub">Loading your workspace…</div></div><div class="topright"><button class="bell" id="bellBtn" onclick="toggleBell(event)" aria-label="Notifications" title="Notifications">🔔<span id="bellBadge" class="badge hide">0</span></button><div id="bellPanel" class="bellpanel hide"></div><span id="rolePill" class="pill"></span><span id="demoPill" class="pill demo">SAMPLE DATA INCLUDED</span></div></header><div id="app"></div></main></div>
 <div id="standby"><div class="orb"></div><div class="orb two"></div><button id="standexit" onclick="exitStandby()">✕ Exit</button><div class="standcontent"><div class="clock" id="standClock"></div><h1 id="standTitle">Skyline ERP</h1><p id="standText">Every department. One team. One standard.</p><div id="standStats"></div></div><div id="standbar">SKYLINE ERP · Press any key or move the mouse to return</div></div><div id="greet"><div class="av" id="greetAv">S</div><div><b id="greetTitle"></b><span id="greetSub"></span></div><div class="wave"><i></i><i></i><i></i></div></div><div id="modalRoot"></div><div id="toast" class="toast hide"></div>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -58,15 +58,16 @@ const WORK={
 const deptName=d=>d==='HR & Admin'?'HR':d==='Sales & CRM'?'Sales':d;
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.remove('hide');setTimeout(()=>t.classList.add('hide'),2800)}
 function title(s,sub){$('#pageTitle').textContent=s;$('#pageSub').textContent=sub||''}
-async function init(){if(!token){location.href='/';return}try{ME=await api('/api/me');try{CFG=await (await fetch('/config.json')).json()}catch(e){}DATA=await api('/api/dept/workspace');await loadPad();render();pollNotifs();maybeGreet();liveStart()}catch(e){$('#app').innerHTML=`<div class=empty>${esc(e.message)}<br><br><button onclick="location.href='/'">Back to login</button></div>`}}
+async function init(){if(!token){try{token=sessionStorage.getItem('sky_tok')||''}catch(e){}}if(!token){location.href='/';return}try{sessionStorage.setItem('sky_tok',token)}catch(e){}try{ME=await api('/api/me');try{CFG=await (await fetch('/config.json')).json()}catch(e){}DATA=await api('/api/dept/workspace');await loadPad();{const hp=(location.hash.match(/[&#]p=([^&]+)/)||[])[1];if(hp&&/^[a-z_]+$/.test(hp))PAGE=hp}render();pollNotifs();maybeGreet();liveStart();if(/[&#]bell=1/.test(location.hash))setTimeout(()=>{drawBell();$('#bellPanel').classList.remove('hide')},800)}catch(e){$('#app').innerHTML=`<div class=empty>${esc(e.message)}<br><br><button onclick="location.href='/'">Back to login</button></div>`}}
 function render(){const r=ME.role;$('#sideName').textContent=ME.name;$('#sideDept').textContent=r==='owner'?'Company Owner':(ME.dept+' · '+roleName(r));$('#rolePill').textContent=roleName(r);$('#demoPill').classList.toggle('hide',!((DATA.overview||[]).some(x=>x.demo_items)||(DATA.items||[]).some(x=>x.is_demo)));
- const nav=[];if(r==='owner'){nav.push(['home','▦','Owner Overview'],['departments','＋','Department Setup'],['users','♙','Department Logins'],['gate','✉','Approvals & Security'],['x_legacy','▤','All ERP Modules'],['x_finance','₹','Finance & Operations'])}else{nav.push(['home','⌂',r==='hr'?'HR Workspace':ME.dept+' Workspace'],['work','☷','Work Board'],['reports','▤','Daily Reports'],['meetings','◷','Weekly Meetings'],['notes','▧','Sticky Notes']);if(r==='dept_owner')nav.push(['approvals','✓','Department Approvals']);if(r==='hr')nav.push(['departments','＋','Department Setup'],['users','♙','Department Logins'])}
+ const nav=[];if(r==='owner'){nav.push(['x_dash','▤','ERP Dashboard'],['home','▦','MD Command Centre'],['departments','＋','Department Setup'],['users','♙','Department Logins'],['gate','✉','Approvals & Security'],['x_finance','₹','Finance & Operations'])}else{nav.push(['home','⌂',r==='hr'?'HR Workspace':ME.dept+' Workspace'],['work','☷','Work Board'],['reports','▤','Daily Reports'],['meetings','◷','Weekly Meetings'],['notes','▧','Sticky Notes']);if(r==='dept_owner')nav.push(['approvals','✓','Department Approvals']);if(r==='hr')nav.push(['departments','＋','Department Setup'],['users','♙','Department Logins'])}
+ if(r!=='owner'&&r!=='tv'&&!nav.some(n=>n[0]==='x_dash'))nav.push(['x_dash','▤','ERP Modules']);
  $('#nav').innerHTML=nav.map(([k,i,n])=>`<button class="navbtn ${PAGE===k?'active':''}" onclick="go('${k}')">${i} &nbsp; ${n}${k==='approvals'&&pendingForMe()?`<span class=nbadge>${pendingForMe()}</span>`:''}</button>`).join('')+`<div class=navlabel>Signed in as ${esc(roleName(r))}</div>`;
  if(r==='owner'){if(!['home','departments','users','gate'].includes(PAGE))PAGE='home';if(PAGE==='departments')departmentSetup();else if(PAGE==='users')usersPage();else if(PAGE==='gate')gatePage();else ownerHome();return}
  if(PAGE==='departments'&&r!=='hr')PAGE='home';if(PAGE==='users'&&r!=='hr')PAGE='home';
  ({home:deptHome,work:workBoard,reports:reportsPage,meetings:meetingsPage,notes:notesPage,approvals:approvalsPage,departments:departmentSetup,users:usersPage}[PAGE]||deptHome)();}
 function roleName(r){return ({owner:'Owner',hr:'HR',dept_owner:'Department Owner',emp:'Employee',tv:'TV Display'})[r]||r}
-function go(k){if(k==='x_legacy'||k==='x_finance'){window.open((k==='x_legacy'?'/legacy.html':'/erp_core.html')+'#tok='+encodeURIComponent(token),'_blank','noopener');return}PAGE=k;render();}
+function go(k){if(k==='x_legacy'||k==='x_finance'||k==='x_dash'){location.href=(k==='x_finance'?'/erp_core.html':'/index.html')+'#tok='+encodeURIComponent(token);return}PAGE=k;render();}
 function pendingForMe(){if(!ME||ME.role!=='dept_owner')return 0;return (DATA.items||[]).filter(x=>x.approval_status==='Pending'&&!x.is_demo&&x.created_by!==ME.uid).length+(DATA.meetings||[]).filter(m=>m.approval_status==='Pending'&&!m.is_demo&&m.created_by!==ME.uid).length}
 function whenTxt(t){try{const d=new Date(String(t).replace(' ','T')+'Z'),m=Math.round((Date.now()-d)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return d.toLocaleDateString()}catch(e){return ''}}
 function mtgFlow(m){const to=m.target||m.dept;return m.target?`<span class=flow>${esc(m.dept)} → ${esc(m.target)}</span>`:`<span class=flow>${esc(m.dept)} (internal)</span>`}
@@ -183,7 +184,7 @@ async function approveMeeting(id,decision){try{await api('/api/dept/meeting/appr
 async function createDept(){try{await api('/api/dept/department',{name:$('#newDept').value});await refresh();toast('Department created')}catch(e){toast(e.message)}}
 async function createUser(){const b={a:'add',i:$('#uid').value,name:$('#uname').value,dept:$('#udept').value,role:$('#urole').value,p:$('#upass').value,email:($('#uemail')||{}).value||''};try{await api('/api/user',b);await refresh();toast(ME.role==='owner'?'Login created - activation code emailed':'Login created - waiting for owner approval')}catch(e){toast(e.message)}}
 async function refresh(){DATA=await api('/api/dept/workspace');render()}
-async function logout(){try{await api('/api/logout',{})}catch(e){}location.href='/'}
+async function logout(){try{await api('/api/logout',{})}catch(e){}try{sessionStorage.removeItem('sky_tok')}catch(e){}location.href='/'}
 // ===== v1.1 idle standby: runs ONLY while this page is visible AND focused. Never when the app/tab is closed, hidden, minimised or in the background; never speaks; chime only if the user enabled it. =====
 const standOn=()=>$('#standby').classList.contains('show');
 const canStand=()=>{try{return idleOn&&!document.hidden&&document.hasFocus()&&!document.querySelector('#modalRoot .modalback')}catch(e){return false}};
@@ -256,4 +257,138 @@ addEventListener('blur',leaveApp);addEventListener('pagehide',leaveApp);addEvent
 addEventListener('beforeunload',()=>{if(wakeLock)wakeLock.release();leaveApp()});
 $('#awakeBtn').addEventListener('dblclick',enableSound);
 init();scheduleStandby();$('#idleBtn').textContent='◐ Idle screen: '+(idleOn?'On':'Off');if('wakeLock' in navigator){navigator.wakeLock.request('screen').then(x=>{wakeLock=x;$('#awakeBtn').textContent='✓ Screen awake'}).catch(()=>{})}
-</script><script src="/live.js"></script></body></html>
+</script><script src="/live.js"></script><style id="sky151ws">
+/* v1.5.1 - animated logo, bottom bar, notification reply/delete, sound pill, collapsible sections. Added only. */
+.lg{position:relative;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;flex:none}
+.lg:before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#2563eb,#38bdf8,#e0f2fe,#ff4d4d,#2563eb);animation:skysp 4s linear infinite}
+.lg:after{content:'';position:absolute;inset:0;border-radius:50%;background:#fff}
+.lg img{position:relative;z-index:1;width:84%;height:84%;object-fit:contain;animation:skypu 3s ease-in-out infinite}
+.skylogo{margin:10px auto 14px}
+@keyframes skysp{to{transform:rotate(360deg)}}@keyframes skypu{50%{transform:scale(1.07)}}
+.nitem{cursor:default}.nitem>div>div:first-child{cursor:pointer}
+.nact{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.nact button{padding:4px 9px;font-size:12px}
+.nreply{display:flex;gap:6px;margin-top:6px}.nreply input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:9px;font:inherit}
+#soundPill{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:45;background:#142238;color:#fff;border:1px solid #ffffff30;border-radius:99px;padding:9px 16px;font-size:13px;box-shadow:var(--shadow);animation:skypu 2.4s ease-in-out infinite}
+.skychips{position:sticky;top:0;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:4px 0;background:var(--bg);scrollbar-width:none}.skychips::-webkit-scrollbar{display:none}
+.skychips button{white-space:nowrap;padding:6px 12px;font-size:12px;border-radius:99px;background:#fff;color:#25334a;border:1px solid var(--line)}
+.skf>.sectionhead{cursor:pointer;user-select:none}.skf>.sectionhead h2:after{content:'\25BE';margin-left:8px;opacity:.55;display:inline-block;transition:transform .2s}
+.skf.shut>.sectionhead h2:after{transform:rotate(-90deg)}.skf.shut>*:not(.sectionhead){display:none}.skf.shut>.sectionhead{margin-bottom:0}
+#bnav,#bsheet{display:none}
+@media(max-width:760px){
+ .main{padding-bottom:96px!important}
+ #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:#111c2ef5;backdrop-filter:blur(10px);border-top:1px solid #ffffff1f;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ #bnav button{flex:1;background:none;border:0;color:#b9c5d7;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;border-radius:10px;font-weight:600;position:relative}
+ #bnav button b{font-size:19px;font-weight:400;line-height:1.1}#bnav button.on{color:#fff;background:#ffffff1c}
+ #bnav .bb{position:absolute;top:2px;right:18%;background:#e5484d;color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:0 6px}
+ #bsheet{display:grid;position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:36;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #10182840;padding:10px;gap:6px;max-height:60vh;overflow:auto}
+ #bsheet.hide{display:none!important}
+ #bsheet button{width:100%;text-align:left;background:#f4f7fc;color:#172337;border:0;padding:12px 14px;border-radius:12px;font-weight:600}
+ .bellpanel{position:fixed!important;left:8px;right:8px;top:auto!important;bottom:calc(74px + env(safe-area-inset-bottom));width:auto!important;max-height:65vh}
+ .toast{bottom:84px!important;right:12px!important;left:12px}
+ .sidefoot{display:none!important}
+}
+</style>
+<script id="sky151wsjs">
+(function(){
+/* 1. Bottom bar (mobile) built from the existing menu, so every role/department gets its own options automatically */
+function bnavDraw(){
+  const btns=[...document.querySelectorAll('#nav .navbtn')];if(!btns.length)return;
+  if(!$('#bnav'))document.body.insertAdjacentHTML('beforeend','<div id=bnav></div><div id=bsheet class="hide"></div>');
+  const it=btns.map(b=>{const t=b.textContent.replace(/\s+/g,' ').trim(),m=t.match(/^(\S+)\s+(.*?)(\d+)?$/),badge=b.querySelector('.nbadge');return {i:(m&&m[1])||'•',n:((m&&m[2])||t).replace(/\d+$/,'').trim(),on:b.classList.contains('active'),f:b.getAttribute('onclick'),badge:badge?badge.textContent:''}});
+  const main=it.slice(0,3),more=it.slice(3);
+  $('#bnav').innerHTML=main.map(x=>`<button class="${x.on?'on':''}" onclick="${x.f};bsheetHide()"><b>${x.i}</b>${esc(x.n.split(' ')[0].slice(0,10))}${x.badge?`<span class=bb>${esc(x.badge)}</span>`:''}</button>`).join('')
+   +`<button onclick="bellFromBar(event)"><b>🔔</b>Alerts${NOTIF&&NOTIF.unread?`<span class=bb>${NOTIF.unread>99?'99+':NOTIF.unread}</span>`:''}</button><button onclick="bsheetTog(event)"><b>☰</b>More</button>`;
+  const foot=[...document.querySelectorAll('.sidefoot button')].map(b=>({t:b.textContent.trim(),f:b.getAttribute('onclick')}));
+  $('#bsheet').innerHTML=more.map(x=>`<button onclick="${x.f};bsheetHide()">${x.i} &nbsp;${esc(x.n)}${x.badge?` <span class=nbadge>${esc(x.badge)}</span>`:''}</button>`).join('')+foot.map(x=>`<button onclick="${x.f};bsheetHide()">${esc(x.t)}</button>`).join('');
+}
+window.bsheetHide=()=>{const s=$('#bsheet');if(s)s.classList.add('hide')};
+window.bsheetTog=ev=>{ev.stopPropagation();const s=$('#bsheet');if(s){$('#bellPanel').classList.add('hide');s.classList.toggle('hide')}};
+window.bellFromBar=ev=>{bsheetHide();toggleBell(ev)};
+document.addEventListener('click',e=>{const s=$('#bsheet');if(s&&!s.classList.contains('hide')&&!s.contains(e.target))s.classList.add('hide')});
+const _render=render;render=function(){const r=_render.apply(this,arguments);try{bnavDraw()}catch(e){}return r};
+const _sb=setBadge;setBadge=function(){_sb();try{bnavDraw()}catch(e){}};
+/* 2. Notifications: short reply + delete + clear */
+const RP={id:0,txt:''};window.RP=RP;
+drawBell=function(){
+  const L=NOTIF.items||[],p=$('#bellPanel');
+  p.innerHTML=`<div class=bellhead><span>Notifications</span><span><button class="small ghost" onclick="markAllRead(event)">Mark all read</button> <button class="small ghost" onclick="clearNotifs(event)">Clear all</button></span></div>`
+  +(L.length?L.map(n=>`<div class="nitem ${n.is_read?'':'unread'}"><span class=dot></span><div style="min-width:0"><div onclick="openNotif(${n.id},'${esc(n.kind)}')"><b>${esc(n.title)}</b><small>${esc(n.body)} · ${whenTxt(n.created_at)}</small></div><div class=nact>${n.from_uid?`<button class="small secondary" onclick="replyOpen(event,${n.id})">↩ Reply</button>`:''}<button class="small ghost" onclick="delNotif(event,${n.id})">🗑 Delete</button></div>${RP.id===n.id?`<div class=nreply><input id=nrt maxlength=300 placeholder="Short reply…" value="${esc(RP.txt)}" oninput="RP.txt=this.value" onkeydown="if(event.key==='Enter')sendReply(event,${n.id})"><button class=small onclick="sendReply(event,${n.id})">Send</button></div>`:''}</div></div>`).join(''):'<div class=nempty>No notifications yet.</div>')
+  +(('Notification' in window&&Notification.permission==='default')?'<div style="padding:8px"><button class="small secondary" style="width:100%" onclick="askSys(event)">Enable phone / desktop alerts</button></div>':'');
+  if(RP.id){const i=$('#nrt');if(i&&document.activeElement!==i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}
+};
+window.replyOpen=(ev,id)=>{ev.stopPropagation();RP.id=RP.id===id?0:id;RP.txt='';drawBell()};
+window.sendReply=async(ev,id)=>{ev.stopPropagation();const i=$('#nrt'),t=((i&&i.value)||RP.txt||'').trim();if(!t){toast('Write a short reply first');return}
+  try{await api('/api/dept/notifs/reply',{id,text:t});const n=NOTIF.items.find(x=>x.id===id);if(n&&!n.is_read){n.is_read=1;NOTIF.unread=Math.max(0,NOTIF.unread-1);setBadge()}RP.id=0;RP.txt='';drawBell();toast('Reply sent ✓')}catch(e){toast(e.message)}};
+window.delNotif=async(ev,id)=>{ev.stopPropagation();try{await api('/api/dept/notifs/delete',{id});const n=NOTIF.items.find(x=>x.id===id);NOTIF.items=NOTIF.items.filter(x=>x.id!==id);if(n&&!n.is_read)NOTIF.unread=Math.max(0,NOTIF.unread-1);if(RP.id===id)RP.id=0;setBadge();drawBell()}catch(e){toast(e.message)}};
+window.clearNotifs=async ev=>{ev.stopPropagation();if(!confirm('Delete ALL notifications?'))return;try{await api('/api/dept/notifs/delete',{all:1});NOTIF.items=[];NOTIF.unread=0;RP.id=0;setBadge();drawBell()}catch(e){toast(e.message)}};
+/* 3. Notification sound that really plays: needs one tap per page-load (browser rule), so show a clear pill until it is unlocked */
+const soundOk=()=>!!(audioCtx&&audioCtx.state==='running');
+function pillTick(){let pl=$('#soundPill');if(soundOk()){if(pl)pl.remove();return}if(!pl&&ME&&ME.role!=='tv')document.body.insertAdjacentHTML('beforeend','<button id=soundPill onclick="enableNotifSound()">🔔 Tap to turn on notification sound</button>')}
+window.enableNotifSound=()=>{ac();unlockAudio();setTimeout(()=>{try{ding()}catch(e){}pillTick()},200)};
+setInterval(pillTick,2500);setTimeout(pillTick,1500);
+const _ding=ding;ding=function(){const c=ac();if(!c)return false;if(c.state==='running')return _ding();c.resume().then(()=>{if(c.state==='running')_ding();else pendingDing=true}).catch(()=>{pendingDing=true});return false};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingDing&&soundOk()){pendingDing=false;_ding()}});
+sysNotify=function(n){try{if(!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;const o={body:n.body,tag:'sky'+n.id,icon:'/icon-192.png',vibrate:[80,40,80]};
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>{if(r&&r.showNotification)r.showNotification(n.title,o);else new Notification(n.title,o)}).catch(()=>{try{new Notification(n.title,o)}catch(e){}});else new Notification(n.title,o)}catch(e){}};
+/* 4. Long dashboards: collapsible sections + quick-jump chips (owner command centre) */
+function foldApp(){
+  const app=$('#app');if(!app||PAGE!=='home'||app.querySelector(':scope>.skychips'))return;
+  const secs=[...app.children].filter(e=>e.tagName==='SECTION'&&e.classList.contains('card')&&e.querySelector(':scope>.sectionhead>h2'));
+  if(secs.length<4)return;let st={};try{st=JSON.parse(localStorage.getItem('sky_ws_fold')||'{}')}catch(e){}
+  const chips=document.createElement('div');chips.className='skychips';
+  secs.forEach((s,i)=>{const h=s.querySelector(':scope>.sectionhead>h2'),name=h.textContent.trim();s.classList.add('skf');
+    const open=(name in st)?st[name]:(i===0||/approval/i.test(name));if(!open)s.classList.add('shut');
+    s.querySelector(':scope>.sectionhead').addEventListener('click',e=>{if(e.target.closest('button,a,select,input'))return;s.classList.toggle('shut');st[name]=!s.classList.contains('shut');try{localStorage.setItem('sky_ws_fold',JSON.stringify(st))}catch(x){}});
+    const c=document.createElement('button');c.textContent=name.replace(/^\W+/,'').replace(/^\d+\.\s*/,'').slice(0,22);
+    c.onclick=()=>{s.classList.remove('shut');st[name]=true;try{localStorage.setItem('sky_ws_fold',JSON.stringify(st))}catch(x){}s.scrollIntoView({behavior:'smooth',block:'start'})};chips.appendChild(c)});
+  app.insertBefore(chips,secs[0]);
+}
+let ft=0;new MutationObserver(()=>{clearTimeout(ft);ft=setTimeout(()=>{try{foldApp()}catch(e){}},80)}).observe($('#app'),{childList:true});
+/* 5. More work options per department (templates for the new kinds) */
+const ADD={
+ Quality:[['inspection_report','Incoming / in-process / final inspection report'],['calibration','Gauge & instrument calibration'],['customer_complaint','Customer complaint / 8D report'],['audit_action','Internal audit finding / action']],
+ Production:[['rework_rejection','Rework / rejection report'],['tool_die','Tool / jig / fixture tracking'],['shift_plan','Shift manpower & machine plan']],
+ Stores:[['grn_receipt','GRN - goods receipt'],['material_issue','Material issue to production']],
+ Purchase:[['vendor_evaluation','Vendor evaluation / rating'],['po_followup','Purchase order follow-up']],
+ Accounts:[['invoice_followup','Invoice / receivable follow-up'],['payment_followup','Vendor payment schedule']],
+ HR:[['recruitment','Recruitment / vacancy tracker'],['attendance_exception','Attendance / overtime exception'],['appraisal','Appraisal / performance review']],
+ Safety:[['incident_report','Incident / accident investigation'],['ppe_issue','PPE issue register'],['work_permit','Work permit (hot work / height / confined space)'],['fire_drill','Fire drill / emergency mock drill']],
+ Dispatch:[['gate_pass','Gate pass / delivery challan']],
+ Design:[['drawing_release','Drawing release / transmittal']],
+ Sales:[['quotation','Quotation / costing sheet'],['tender','Tender / bid tracker']],
+ Maintenance:[['breakdown','Breakdown report'],['lubrication','Lubrication / inspection round']]
+};
+Object.keys(ADD).forEach(d=>{if(WORK[d])ADD[d].forEach(x=>{if(!WORK[d].some(y=>y[0]===x[0]))WORK[d].push(x)})});
+const XT={
+ inspection_report:'Inspection report:\nStage (incoming / in-process / final):\nPart / drawing no. / lot:\nQty inspected / accepted / rejected:\nCharacteristics checked & instrument used:\nResult (OK / Hold / Reject) and disposition:',
+ calibration:'Calibration record:\nInstrument / gauge ID:\nLast calibration date:\nNext due date:\nCalibrated by (internal / NABL lab):\nResult and certificate no.:',
+ customer_complaint:'Customer complaint / 8D:\nCustomer & reference:\nProblem description and quantity:\nContainment action (24 h):\nRoot cause (5-why):\nCorrective / preventive action:\nClosure date:',
+ audit_action:'Audit finding:\nClause / process audited:\nFinding (major / minor / OFI):\nEvidence:\nCorrection & corrective action:\nOwner and target date:',
+ rework_rejection:'Rework / rejection report:\nWork order / part:\nQty produced / reworked / scrapped:\nDefect and operation where found:\nCause and action:\nCost impact (if known):',
+ tool_die:'Tool / jig / fixture:\nID / description:\nMachine / job where used:\nCondition / wear / life used:\nRepair or replacement needed:\nIssued to / return date:',
+ shift_plan:'Shift plan:\nShift / date:\nMachines & manpower assigned:\nWork orders planned:\nAbsent / shortage and cover arranged:\nSpecial instructions:',
+ grn_receipt:'Goods receipt (GRN):\nSupplier / PO no. / invoice no.:\nItem & quantity received vs ordered:\nInspection status (accepted / hold / rejected):\nStorage location:\nShortage / damage remark:',
+ material_issue:'Material issue:\nWork order / job no.:\nItem & quantity issued:\nIssued to (name / department):\nBalance stock after issue:\nReturn / scrap expected:',
+ vendor_evaluation:'Vendor evaluation:\nSupplier:\nPeriod:\nQuality (rejection %):\nOn-time delivery %:\nPrice / service rating:\nOverall grade (A / B / C) and action:',
+ po_followup:'PO follow-up:\nPO no. / supplier:\nItem & balance quantity:\nPromised vs revised date:\nSupplier response:\nEscalation / next action:',
+ invoice_followup:'Invoice / receivable follow-up:\nCustomer / invoice no.:\nAmount & due date:\nLast contact & promise to pay:\nNext action / owner:',
+ payment_followup:'Vendor payment schedule:\nVendor / invoice no.:\nAmount & due date:\nApproval status:\nPayment mode & planned date:',
+ recruitment:'Recruitment / vacancy:\nPosition & department:\nNo. of openings / required by:\nSkills & experience needed:\nSource (reference / portal / agency):\nCandidates shortlisted / interview date:',
+ attendance_exception:'Attendance / overtime exception:\nEmployee ID / name:\nDate & type (late / absent / OT):\nReason & approval:\nCorrection needed in payroll:',
+ appraisal:'Appraisal:\nEmployee / role:\nPeriod:\nGoals vs achievement:\nStrengths & improvement areas:\nTraining need / rating:',
+ incident_report:'Incident / accident investigation:\nDate, time, location:\nPerson(s) involved & injury / damage:\nWhat happened:\nImmediate action / first aid:\nRoot cause:\nCorrective & preventive action (owner / date):',
+ ppe_issue:'PPE issue register:\nEmployee ID / name:\nItem issued (helmet / gloves / shoes / goggles / harness):\nQuantity & size:\nDate issued / replacement due:\nSignature taken (Y/N):',
+ work_permit:'Work permit:\nType (hot work / height / confined space / electrical):\nLocation & job description:\nHazards & controls:\nPPE / fire watch / gas test:\nIssued by / approved by / valid till:\nClosed on:',
+ fire_drill:'Fire drill / mock drill:\nDate & time:\nScenario:\nParticipants & assembly-point count:\nEvacuation time:\nObservations & improvement actions:',
+ gate_pass:'Gate pass / challan:\nParty / destination:\nMaterial & quantity:\nReturnable / non-returnable (return date):\nVehicle no. & driver:\nAuthorised by:',
+ drawing_release:'Drawing release / transmittal:\nProject / drawing no. & revision:\nReleased to (production / purchase / customer):\nDate released & approved by:\nSuperseded drawing withdrawn (Y/N):',
+ quotation:'Quotation / costing:\nCustomer & enquiry no.:\nScope / items & quantity:\nMaterial, labour, overhead & margin:\nQuoted price & validity:\nPayment / delivery terms:\nFollow-up date:',
+ tender:'Tender / bid:\nClient & tender no.:\nScope & estimated value:\nEMD / documents needed:\nSubmission last date:\nStatus (preparing / submitted / won / lost):',
+ breakdown:'Breakdown report:\nMachine / asset ID:\nBreakdown start / end time:\nSymptom & cause:\nAction taken & spares used:\nDowntime (hours) & production loss:\nPreventive action:',
+ lubrication:'Lubrication / inspection round:\nArea / machines covered:\nLubricant & quantity:\nAbnormal noise / leak / heat found:\nCorrective job raised (Y/N):\nDone by & date:'
+};
+const _ft=fillTemplate;fillTemplate=function(){_ft();const k=$('#ikind')&&$('#ikind').value;if(k&&XT[k])$('#idetails').value=XT[k]};
+})();
+</script>
+
+</body></html>

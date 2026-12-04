@@ -1,0 +1,17 @@
+Skyline ERP v1.8.0 - 2026-12-04
+===============================
+FIX   One dashboard per department. The old LIVE card, the private-pad card and the "recent activity" list (all repeating
+      the new dashboard) are removed from the home page. Live connection status is a small chip in the header.
+      Owner: duplicate small department grid inside the LIVE panel removed (Department health board stays).
+      Greeting shows the person's name; the explanatory "ERP standard KPIs" box removed.
+NEW   Main login page: "Staff / Owner" and "Customer" tabs. Customer tab signs in to the customer portal only;
+      a staff ID typed there is rejected, and a blank ID there never signs in as Owner. customer.html still works.
+NEW   Messages (web/chat.js + /api/chat/*): Company channel, department team channel (department + Owner),
+      and direct messages between any two staff / Owner / HR across departments. Unread badge in the menu,
+      banner notification on every new message. Staff only - customers keep their portal tickets and replies.
+FILES new: web/chat.js, tests/v18_chat_test.py
+      changed: server.py, server_production.py, web/index.html, web/department_workspace.html, web/dept_dash.js,
+      web/live.js, web/sw.js, VERSION
+TESTS tests/v16_portal_test.py 94/94, tests/v18_chat_test.py 18/18 (both servers), browser test of login tabs,
+      dashboards, chat (desktop + mobile width) with no JavaScript errors.
+UPGRADE Push to GitHub, Render redeploys. New tables are created automatically; existing data untouched.

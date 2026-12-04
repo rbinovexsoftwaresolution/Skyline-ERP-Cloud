@@ -1,0 +1,23 @@
+Skyline ERP v1.7.0 - 2026-12-04
+===============================
+NEW  Department-wise dashboards (web/dept_dash.js). Each of the 14 departments has its own colour, icon, KPI tiles,
+     quick-action tiles (work options with open counts), priority board (overdue first), closure scorecard,
+     daily checklist (saved per person per day), live ERP register panel and the standard ERP KPIs to watch.
+     Based on how SAP / Odoo / NetSuite / ERPNext build role-based home pages (KPI strip > actions > exceptions).
+NEW  Owner: "Department health board" - one colour card per department (open, approvals, reports today / month).
+NEW  21 extra work options with templates: Safety incident; HR appraisal, attendance exception; Quality calibration, audit;
+     Production OEE, material issue; Stores stock audit, scrap disposal; Purchase PO follow-up, rate contract;
+     Accounts GST/TDS task, budget review; Design BOM release; Dispatch transport booking, POD follow-up;
+     Sales lead, tender; Maintenance PM schedule, spare request; Projects snag list; Service spare request.
+     (server.py and server_production.py: DEPT_KINDS extended - existing data untouched.)
+NEW  iPhone-style notifications (web/ios_notify.js): frosted-glass banner from the top (swipe up / tap), stacking,
+     soft tri-tone, Notification Centre with Today / Earlier groups, swipe-left or x to clear. Used in staff
+     workspace and customer portal; all small messages (toast) now use the same banner.
+NEW  Customer portal login: split screen. Left = sign in (remember login ID), right = animated customer dashboard
+     preview (clearly labelled sample data). Stacks on phones.
+NEW  Customer portal: notification bell (new order updates, drawings to approve, replies, overdue invoices) and a banner
+     when new updates arrive.
+FILES  new: web/ios_notify.js, web/dept_dash.js   changed: web/customer.html, web/department_workspace.html,
+       web/sw.js, server.py, server_production.py, VERSION
+TESTS  tests/v16_portal_test.py 94/94 pass; new kinds accepted by the server; screenshots checked.
+UPGRADE  Push to GitHub, Render redeploys. No database change.

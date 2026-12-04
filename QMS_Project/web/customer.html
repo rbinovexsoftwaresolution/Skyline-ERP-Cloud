@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c2430">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<title>Customer Portal · Skyline Project &amp; Engineers</title>
+<style>
+:root{--ink:#18212f;--muted:#667388;--line:#e4e8ef;--bg:#f4f6fa;--card:#fff;--navy:#1c2430;--navy2:#2a3546;--brand:#a3202f;--brand2:#c8323f;--brandsoft:#fbeceb;--blue:#2563eb;--bluesoft:#e8f0ff;--green:#0f9d6e;--greensoft:#e4f7ef;--amber:#c27803;--ambersoft:#fff3d6;--red:#d6384a;--redsoft:#fde8ea;--slate:#64748b;--slatesoft:#eef1f6;--r:16px;--shadow:0 1px 2px #1824340d,0 10px 30px #18243410}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 18px;border-radius:12px;background:var(--brand);color:#fff;font-weight:650;font-size:14.5px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--brand2);transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:var(--slatesoft)}
+.btn.dark{background:var(--navy)}.btn.dark:hover{background:var(--navy2)}
+.btn.green{background:var(--green)}.btn.sm{min-height:36px;padding:6px 13px;font-size:13.5px;border-radius:10px}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #f3c2c8}
+/* ---------- login ---------- */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1100px 600px at 80% -10%,#a3202f33,transparent),radial-gradient(900px 600px at -10% 110%,#2563eb26,transparent),linear-gradient(160deg,#141b26,#1f2a3a)}
+.lcard{width:min(440px,100%);background:#fff;border-radius:24px;padding:34px 30px 28px;box-shadow:0 30px 80px #0007}
+.lbrand{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.lbrand img{width:62px;height:62px;border-radius:50%;background:#fff;object-fit:contain;border:1px solid var(--line);padding:2px}
+.lbrand b{display:block;font-size:17px;letter-spacing:.2px;line-height:1.25}.lbrand span{font-size:13px;color:var(--muted)}
+.lcard h1{font-size:25px;letter-spacing:-.3px;margin-bottom:4px}.lcard .sub{color:var(--muted);margin-bottom:22px}
+.field{display:grid;gap:6px;margin-bottom:14px}.field label{font-size:12.5px;font-weight:650;color:#3b4859;letter-spacing:.2px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #d5dbe6;border-radius:12px;padding:11px 13px;background:#fff;outline:0;min-height:44px}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #a3202f1f}
+.pwwrap{position:relative}.pwwrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--muted);padding:8px;border-radius:8px}
+.err{background:var(--redsoft);color:#a1202f;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}
+.lfoot{margin-top:18px;text-align:center;color:var(--muted);font-size:12.5px}
+
+/* ===== v1.7 split-screen login with customer dashboard preview ===== */
+#login{display:block;padding:0;background:#f3f5fa;place-items:unset}
+.lsplit{min-height:100vh;display:grid;grid-template-columns:minmax(380px,.82fr) minmax(0,1.18fr)}
+.lform{display:grid;place-items:center;padding:32px 28px;background:linear-gradient(180deg,#fff,#f6f8fc)}
+.lform .lcard{width:min(420px,100%);box-shadow:none;border-radius:0;padding:0;background:none}
+.lform .lbrand img{width:58px;height:58px}
+.lform h1{font-size:30px;letter-spacing:-.6px;margin-bottom:6px}
+.lform .lrow{display:flex;justify-content:space-between;align-items:center;margin:-2px 0 16px;font-size:13px;color:var(--muted)}
+.lform .lrow label{display:flex;align-items:center;gap:7px;cursor:pointer}.lform .lrow input{accent-color:var(--brand);width:16px;height:16px}
+.lform .btn{min-height:48px;font-size:15.5px;border-radius:14px;box-shadow:0 10px 24px #a3202f40}
+.ltrust{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:12.5px}.ltrust span{display:flex;gap:6px;align-items:center}.ltrust svg{width:15px;height:15px;color:var(--green)}
+.lshow{position:relative;overflow:hidden;display:grid;align-content:center;gap:22px;padding:40px clamp(22px,4vw,64px);color:#fff;background:radial-gradient(900px 500px at 85% -10%,#c8323f66,transparent),radial-gradient(700px 500px at -10% 110%,#2563eb40,transparent),linear-gradient(155deg,#121a27,#1d2a3f 60%,#26233a)}
+.lshow:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 60% 40%,#000,transparent 75%);-webkit-mask-image:radial-gradient(circle at 60% 40%,#000,transparent 75%)}
+.lshow>*{position:relative}
+.lshow .tag{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.9px;text-transform:uppercase;color:#c9d4e6;font-weight:700}.lshow .tag i{width:8px;height:8px;border-radius:50%;background:#2ee59d;box-shadow:0 0 0 4px #2ee59d30}
+.lshow h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.8px;line-height:1.12;max-width:560px}.lshow h2 em{font-style:normal;color:#ff8d98}
+.lshow .lead{color:#b9c6da;max-width:520px;margin-top:-10px}
+.pv{position:relative;border-radius:22px;background:#f4f6fa;color:var(--ink);box-shadow:0 40px 90px #0009,0 0 0 1px #ffffff22;overflow:hidden;max-width:760px;transform:perspective(1400px) rotateY(-4deg) rotateX(1.5deg);transform-origin:left center;transition:transform .5s}
+.pv:hover{transform:none}
+.pvbar{display:flex;align-items:center;gap:7px;padding:11px 14px;background:var(--navy);color:#cfd8e6;font-size:12px}.pvbar i{width:10px;height:10px;border-radius:50%;background:#ffffff30}.pvbar i:nth-child(1){background:#ff5f57}.pvbar i:nth-child(2){background:#febc2e}.pvbar i:nth-child(3){background:#28c840}
+.pvbar b{margin-left:10px;font-weight:650;letter-spacing:.3px}.pvbar span{margin-left:auto;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;background:#ffffff1f;border-radius:99px;padding:3px 9px}
+.pvbody{padding:16px;display:grid;gap:12px}
+.pvhero{border-radius:16px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#171f2b,#26334a 60%,#7f1927 140%)}.pvhero small{color:#c3cee0;font-size:11.5px}.pvhero b{display:block;font-size:17px;margin:1px 0 2px}.pvhero span{font-size:12.5px;color:#d3dcea}
+.pvk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.pvk div{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 11px}.pvk span{display:block;font-size:10.5px;color:var(--muted);font-weight:650}.pvk b{display:block;font-size:17px;letter-spacing:-.3px;margin-top:1px}.pvk .a b{color:var(--amber)}
+.pvc{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.pvo,.pvd,.pvf{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+.pvo small,.pvd small{color:var(--muted);font-size:11px}.pvo h4,.pvd h4{font-size:13.5px;margin:1px 0 7px;line-height:1.3}
+.pvseg{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:6px 0}.pvseg i{height:7px;border-radius:9px;background:#e7ebf2}.pvseg i.d{background:var(--green)}
+.pvseg i.x{animation:pvfill 7s infinite both}.pvseg i.x:nth-child(1){animation-delay:.2s}.pvseg i.x:nth-child(2){animation-delay:.5s}.pvseg i.x:nth-child(3){animation-delay:.8s}
+@keyframes pvfill{0%,12%{background:#e7ebf2}22%,88%{background:var(--blue)}100%{background:#e7ebf2}}
+.pvchip{display:inline-block;font-size:10.5px;font-weight:750;padding:2px 8px;border-radius:99px;background:var(--bluesoft);color:var(--blue)}
+.pvd .pvbtn{display:inline-block;margin-top:6px;background:var(--brand);color:#fff;border-radius:9px;padding:5px 12px;font-size:11.5px;font-weight:700;animation:pvpulse 2.6s infinite}
+@keyframes pvpulse{50%{box-shadow:0 0 0 6px #a3202f26}}
+.pvf{display:grid;gap:7px;font-size:12px}.pvf div{display:flex;gap:8px;align-items:center}.pvf i{width:7px;height:7px;border-radius:50%;background:var(--blue);flex:none}.pvf span{color:var(--muted);margin-left:auto;font-size:11px;white-space:nowrap}
+.pvnote{position:absolute;right:14px;top:50px;width:min(300px,78%);z-index:4;animation:pvban 9s infinite both}
+@keyframes pvban{0%,10%{transform:translateY(-130%);opacity:0}16%,60%{transform:translateY(0);opacity:1}68%,100%{transform:translateY(-130%);opacity:0}}
+.pvnote .ib{position:static;transform:none;opacity:1;pointer-events:none;border-radius:20px;padding:10px 12px;box-shadow:0 16px 40px #0003}
+.pvnote .ib .ico{width:34px;height:34px}
+.lfeat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}.lfeat div{display:flex;gap:10px;align-items:flex-start;color:#c9d4e6;font-size:13px;line-height:1.35}.lfeat svg{width:20px;height:20px;color:#ff8d98;flex:none;margin-top:1px}.lfeat b{display:block;color:#fff;font-size:13.5px;margin-bottom:1px}
+@media(max-width:980px){.lsplit{grid-template-columns:1fr}.lform{padding:30px 20px 26px}.lshow{padding:30px 18px 36px}.pv{transform:none}.lfeat{grid-template-columns:1fr}}
+@media(max-width:560px){.pvk{grid-template-columns:repeat(2,minmax(0,1fr))}.pvc{grid-template-columns:1fr}.pvnote{display:none}}
+@media(prefers-reduced-motion:reduce){.pvseg i.x,.pvnote,.pvd .pvbtn{animation:none}.pvnote{display:none}}
+/* ===== v1.7 notification bell ===== */
+.bellwrap{position:relative}.cbell{position:relative;width:38px;height:38px;border-radius:12px;background:#ffffff1a;color:#fff;display:grid;place-items:center}.cbell:hover{background:#ffffff2e}.cbell svg{width:20px;height:20px}
+.cbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#ff3b30;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--navy)}
+/* ---------- layout ---------- */
+.top{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top)}
+.topin{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.logo img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain;padding:1px;flex:none}
+.logo b{display:block;font-size:15px;line-height:1.2;letter-spacing:.2px;white-space:nowrap}.logo small{display:block;font-size:11.5px;color:#aab6c8;letter-spacing:.9px;text-transform:uppercase;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin-left:22px}.tab{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;color:#c5cfdd;font-weight:600;font-size:14px;position:relative}
+.tab:hover{background:#ffffff14;color:#fff}.tab.on{background:#ffffff1f;color:#fff}.tab .dot{position:static;margin-left:2px;min-width:18px;height:18px;border-radius:99px;background:var(--brand2);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.sp{flex:1}.who{display:flex;align-items:center;gap:10px;padding:5px 6px 5px 12px;border-radius:99px;background:#ffffff14;max-width:260px}
+.who span{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who button{width:32px;height:32px;border-radius:50%;background:#ffffff1f;color:#fff;display:grid;place-items:center}.who button:hover{background:var(--brand)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 110px}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 18px}
+.pagehead h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.4px}.pagehead p{color:var(--muted);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card h3{font-size:16.5px;letter-spacing:-.1px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.muted{color:var(--muted)}.small{font-size:13px}
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:26px 28px;color:#fff;background:linear-gradient(120deg,#171f2b 0%,#26334a 55%,#7f1927 130%);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.hero:before{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#c8323f55,transparent 70%)}
+.hero>*{position:relative}.hero .hi{color:#c3cee0;font-size:13.5px;letter-spacing:.5px}.hero h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.6px;margin:2px 0 6px;overflow-wrap:anywhere}.hero p{color:#d3dcea;max-width:560px}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn.ghost{background:#ffffff1c;color:#fff;border-color:#ffffff33}.hero .btn.ghost:hover{background:#ffffff33}
+/* ---------- kpis ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{display:flex;gap:14px;align-items:center;padding:16px 18px;cursor:pointer;transition:.15s}.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 34px #18243420}
+.kpi .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.kpi .ico svg{width:23px;height:23px}
+.kpi span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}.kpi b{display:block;font-size:clamp(20px,2.2vw,26px);line-height:1.2;letter-spacing:-.4px;overflow-wrap:anywhere}.kpi small{display:block;font-size:12px;color:var(--muted)}
+.ico.blue{background:var(--bluesoft);color:var(--blue)}.ico.amber{background:var(--ambersoft);color:var(--amber)}.ico.red{background:var(--redsoft);color:var(--red)}.ico.green{background:var(--greensoft);color:var(--green)}.ico.brand{background:var(--brandsoft);color:var(--brand)}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}.stack{display:grid;gap:18px;min-width:0}
+/* ---------- chips ---------- */
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-blue{background:var(--bluesoft);color:#1d4fd7}.c-green{background:var(--greensoft);color:#08724f}.c-amber{background:var(--ambersoft);color:#8f5a00}.c-red{background:var(--redsoft);color:#b02336}.c-slate{background:var(--slatesoft);color:#4b586b}
+/* ---------- orders ---------- */
+.olist{display:grid;gap:12px}
+.order{border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;transition:.15s;background:#fff;min-width:0}.order:hover{border-color:#cdd5e3;box-shadow:0 8px 24px #18243414;transform:translateY(-1px)}
+.otop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.otop h4{font-size:16px;line-height:1.3;overflow-wrap:anywhere}.otop .no{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 12px;color:var(--muted);font-size:13.5px}.meta span{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}.order,.otop>div{overflow-wrap:anywhere}.meta svg{width:15px;height:15px}
+.seg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:4px 0 8px}.seg i{height:8px;border-radius:99px;background:#e7ebf2}.seg i.d{background:var(--green)}.seg i.c{background:linear-gradient(90deg,var(--brand),var(--brand2));animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.prow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;flex-wrap:wrap}.prow b{font-weight:700}
+/* ---------- feed ---------- */
+.feed{display:grid;gap:0}.fi{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.fi:last-child{border:0}
+.fi .pin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--bluesoft);color:var(--blue)}.fi .pin svg{width:17px;height:17px}
+.fi b{display:block;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.fi small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.new{background:var(--brand);color:#fff;border-radius:99px;font-size:10.5px;font-weight:800;padding:2px 7px;margin-left:6px;vertical-align:2px;letter-spacing:.4px}
+.empty{text-align:center;color:var(--muted);padding:28px 14px;border:2px dashed #e1e6ef;border-radius:14px}.empty svg{width:34px;height:34px;opacity:.5;margin-bottom:6px}
+/* ---------- contact card ---------- */
+.ccard{background:linear-gradient(150deg,#1e2837,#2b3a52);color:#fff;border:0}.ccard h3{color:#fff}.ccard p{color:#c9d3e3;font-size:14px;margin:6px 0 14px}
+.crow{display:flex;align-items:center;gap:11px;padding:9px 0;color:#eaf0fa;font-size:14.5px;overflow-wrap:anywhere}.crow svg{color:#ff9aa4}.crow a{color:#fff;text-decoration:none;font-weight:600}
+/* ---------- timeline (order detail) ---------- */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;margin-bottom:12px;padding:6px 10px 6px 4px;border-radius:8px}.back:hover{color:var(--ink);background:var(--slatesoft)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px;margin-top:16px}.dgrid div span{display:block;font-size:12px;color:var(--muted);font-weight:650;letter-spacing:.3px;text-transform:uppercase}.dgrid div b{display:block;font-weight:600;overflow-wrap:anywhere}
+.tl{position:relative;margin:6px 0 0;padding-left:0;list-style:none}
+.tl li{position:relative;padding:0 0 18px 46px;min-height:44px}
+.tl li:before{content:"";position:absolute;left:15px;top:30px;bottom:-2px;width:2px;background:#e3e8f0}.tl li:last-child:before{display:none}.tl li.d:before{background:var(--green)}
+.tl .dot{position:absolute;left:3px;top:0;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #cfd6e2;display:grid;place-items:center;color:#fff}
+.tl li.d .dot{background:var(--green);border-color:var(--green)}.tl li.c .dot{border-color:var(--brand);background:var(--brandsoft);box-shadow:0 0 0 5px #a3202f1c}.tl li.c .dot:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.tl .dot svg{width:14px;height:14px;stroke-width:3}
+.tl b{display:block;line-height:1.3}.tl li:not(.d):not(.c) b{color:#8a95a7;font-weight:600}.tl small{color:var(--muted);font-size:13px;display:block;overflow-wrap:anywhere}
+/* ---------- documents ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.fchip{padding:7px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:13.5px;color:#46546a}.fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{flex:1;min-width:180px;max-width:320px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:#fff;outline:0}.search:focus{border-color:var(--brand)}
+.dgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.doc{display:flex;gap:13px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;min-width:0}
+.doc .fi2{width:46px;height:56px;border-radius:10px;background:var(--slatesoft);color:var(--slate);display:grid;place-items:center;flex:none;font-size:11px;font-weight:800;letter-spacing:.4px}
+.doc.draw .fi2{background:var(--brandsoft);color:var(--brand)}.doc.inv .fi2{background:var(--greensoft);color:var(--green)}.doc.rep .fi2{background:var(--bluesoft);color:var(--blue)}
+.doc .tx{min-width:0;flex:1}.doc h4{font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.doc small{display:block;color:var(--muted);font-size:12.5px;margin:2px 0 8px;overflow-wrap:anywhere}
+.stack>.approve{margin-bottom:0}.approve{border:1px solid #f0c9ce;background:linear-gradient(180deg,#fff,#fff7f7);border-radius:16px;padding:16px;margin-bottom:14px}
+.approve h4{display:flex;align-items:center;gap:8px;color:#a1202f}
+/* ---------- invoices ---------- */
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.sum .card{padding:16px 18px}.sum span{display:block;font-size:12.5px;color:var(--muted);font-weight:650}.sum b{display:block;font-size:clamp(19px,2vw,25px);letter-spacing:-.4px;margin-top:2px;overflow-wrap:anywhere}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+table{width:100%;border-collapse:collapse;min-width:640px}th{background:#f7f9fc;text-align:left;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding:11px 14px}td{padding:13px 14px;border-top:1px solid var(--line);vertical-align:middle;font-size:14.5px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:#e8ecf3;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+/* ---------- tickets ---------- */
+.tk{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;cursor:pointer;transition:.15s;min-width:0}.tk:hover{border-color:#cdd5e3;box-shadow:0 8px 24px #18243414}
+.tk .ti{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--bluesoft);color:var(--blue)}.tk .tx{flex:1;min-width:0}.tk h4{font-size:15px;overflow-wrap:anywhere}.tk small{color:var(--muted);font-size:12.5px;display:block}
+.chat{display:grid;gap:12px;margin:6px 0 16px;max-height:52vh;overflow-y:auto;padding:4px}
+.msg{max-width:min(560px,88%);padding:11px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}.msg small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px}
+.msg.me{justify-self:end;background:var(--navy);color:#fff;border-color:var(--navy);border-bottom-right-radius:5px}.msg.me small{color:#aeb9ca}.msg.sk{justify-self:start;border-bottom-left-radius:5px;background:#fff}
+/* ---------- stars / modal / toast ---------- */
+.stars{display:flex;gap:6px;margin:4px 0 14px}.stars button{width:46px;height:46px;border-radius:12px;background:#f3f5f9;color:#c4cbd8;font-size:24px;line-height:1}.stars button.on{background:#fff3d6;color:#f2a900}
+.ov{position:fixed;inset:0;background:#0b121c99;z-index:60;display:grid;place-items:center;padding:18px;backdrop-filter:blur(3px)}
+.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 40px 90px #0006;animation:up .25s ease}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.modal h3{font-size:20px;margin-bottom:4px;letter-spacing:-.2px}.modal .sub{color:var(--muted);margin-bottom:16px}.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.mact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#18212f;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center;box-shadow:0 14px 40px #0005}#toast.on{opacity:1;transform:translateX(-50%)}
+.skel{height:90px;border-radius:14px;background:linear-gradient(90deg,#eef1f6,#f7f9fc,#eef1f6);background-size:200% 100%;animation:sk 1.3s infinite}@keyframes sk{to{background-position:-200% 0}}
+/* ---------- bottom nav (mobile) ---------- */
+.bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #1824341a}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;color:#7b8798;font-size:11px;font-weight:650;position:relative;min-width:0}.bnav button svg{width:22px;height:22px}.bnav button.on{color:var(--brand)}
+.bnav .dot{position:absolute;top:1px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:99px;background:var(--brand2);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+/* ---------- responsive ---------- */
+@media(max-width:1020px){.kpis,.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.tabs{display:none}.bnav{display:flex}}
+@media(max-width:620px){.topin{padding:9px 14px}.logo small{display:none}.who span{display:none}.who{padding:4px;background:none}.wrap{padding:16px 14px 110px}.hero{padding:20px 18px;border-radius:18px}.card{padding:16px}.modal{padding:20px;border-radius:20px 20px 0 0;align-self:end}.ov{padding:0;place-items:end center}.modal .row{grid-template-columns:1fr}.kpi{padding:13px}.kpi .ico{width:40px;height:40px;border-radius:12px}.kpis{gap:10px}.doc{padding:12px}.hero .acts .btn{flex:1}.sum{gap:10px}.mact .btn{flex:1}.stars button{width:42px;height:42px}}
+@media(max-width:380px){.kpi{flex-direction:column;align-items:flex-start}.logo b{font-size:14px}}
+@media print{.top,.bnav,.hero .acts,.btn{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<section id="login" class="hide">
+ <div class="lsplit">
+  <div class="lform">
+   <div class="lcard">
+    <div class="lbrand"><img src="/logo.png" alt="" onerror="this.remove()"><div><b>SKYLINE PROJECT &amp; ENGINEERS</b><span>Fabrication · Acoustic Canopies · Industrial Projects</span></div></div>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to your Customer Portal to track orders, approve drawings, view invoices and reach our team.</p>
+    <div id="lerr" class="err hide"></div>
+    <div class="field"><label for="lid">Login ID</label><input id="lid" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Given to you by Skyline"></div>
+    <div class="field"><label for="lpw">Password</label><div class="pwwrap"><input id="lpw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" onclick="togglePw()" aria-label="Show password" id="pwEye"></button></div></div>
+    <div class="lrow"><label><input type="checkbox" id="lrem"> Remember my login ID</label></div>
+    <button class="btn" style="width:100%" id="lbtn" onclick="doLogin()">Sign in</button>
+    <div class="ltrust"><span id="lt1"></span><span id="lt2"></span></div>
+    <div class="lfoot" style="text-align:left">Need a login or forgot your password? Please contact your Skyline representative.<br><a href="/" style="color:#667388">Skyline staff login →</a></div>
+   </div>
+  </div>
+  <aside class="lshow" aria-label="Preview of the customer dashboard">
+   <div class="tag"><i></i>Your own dashboard · always up to date</div>
+   <h2>Every order, drawing and invoice, <em>in one place.</em></h2>
+   <p class="lead">See exactly where your order is, approve drawings in one tap and get an instant alert when something needs you.</p>
+   <div class="pv" aria-hidden="true">
+    <div class="pvbar"><i></i><i></i><i></i><b>Customer Portal</b><span>Preview · sample data</span></div>
+    <div class="pvnote"><div class="ib"><span class="ico" style="background:linear-gradient(145deg,#ff9f0a,#ff6b3d)">✎</span><div class="tx"><div class="ibt"><span>Skyline Portal</span><i>now</i></div><b>Drawing waiting for your approval</b><p>GA Drawing · Rev B</p></div></div></div>
+    <div class="pvbody">
+     <div class="pvhero"><small>Good morning</small><b>Your Company Pvt Ltd</b><span>You have 2 active orders · 1 drawing awaits your approval.</span></div>
+     <div class="pvk"><div><span>Active orders</span><b>2</b></div><div class="a"><span>Awaiting approval</span><b>1</b></div><div><span>Outstanding</span><b>₹ 4,25,000</b></div><div><span>Open requests</span><b>1</b></div></div>
+     <div class="pvc">
+      <div class="pvo"><small>ORDER · SAMPLE-001</small><h4>Acoustic canopy for 250 kVA generator</h4><div class="pvseg"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="x"></i><i class="x"></i><i class="x"></i><i></i><i></i></div><span class="pvchip">In progress</span> <small>&nbsp;Fabrication · painting next</small></div>
+      <div class="pvd"><small>DRAWING</small><h4>GA drawing · Rev B</h4><small>Production starts after your approval</small><br><span class="pvbtn">Approve drawing</span></div>
+     </div>
+     <div class="pvf"><div><i></i>Fabrication completed<span>2 h ago</span></div><div><i></i>Test report uploaded<span>Yesterday</span></div></div>
+    </div>
+   </div>
+   <div class="lfeat">
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/></svg><span><b>Live order tracking</b>9-stage progress from enquiry to delivery.</span></div>
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="m9 14 2 2 4-4"/></svg><span><b>Approve drawings online</b>Documents, reports and certificates any time.</span></div>
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span><b>Instant alerts</b>iPhone-style notifications for every update.</span></div>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<div id="app" class="hide">
+ <header class="top"><div class="topin">
+  <div class="logo"><img src="/logo.png" alt="" onerror="this.remove()"><div><b>SKYLINE</b><small>Customer Portal</small></div></div>
+  <nav class="tabs" id="tabs"></nav><div class="sp"></div>
+  <div class="bellwrap"><button class="cbell" id="cbell" onclick="cToggle(event)" aria-label="Notifications"></button><div id="cpanel" class="ncen hide"></div></div>
+  <div class="who"><span id="whoName"></span><button onclick="logout()" title="Sign out" aria-label="Sign out" id="outBtn"></button></div>
+ </div></header>
+ <main class="wrap" id="main"><div class="skel"></div></main>
+ <nav class="bnav" id="bnav"></nav>
+</div>
+<div id="toast"></div><div id="modalRoot"></div>
+
+<script src="/ios_notify.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+rupee:'<path d="M6 4h12M6 9h12M9 4c5 0 6 5 0 5l6 9"/>',
+chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+check:'<path d="m5 12 4.5 4.5L19 7"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.01"/>',
+pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+phone:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+down:'<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
+back:'<path d="m15 18-6-6 6-6"/>',
+star:'<path d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/>',
+ruler:'<path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>'
+};
+const ic=(n,c)=>`<svg class="i ${c||''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+let TOK='',D=null,PAGE='home',SEL=0,TSEL=0,TIMER=null,FILT='All',QRY='';
+try{TOK=decodeURIComponent((location.hash.match(/tok=([^&]+)/)||[])[1]||'')||sessionStorage.getItem('cp_tok')||''}catch(e){}
+const api=async(path,body)=>{const url=path+(path.includes('?')?'&':'?')+'tok='+encodeURIComponent(TOK);const r=await fetch(url,body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});let j={};try{j=await r.json()}catch(e){}if(r.status===401){logout(true);throw Error('Please sign in again.')}if(!r.ok)throw Error(j.e||'Something went wrong ('+r.status+')');return j};
+IOSN.install({appName:'Skyline Portal',icon:'/icon-192.png'});
+const inr=n=>'₹ '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const fdate=d=>{if(!d)return '—';const x=new Date(String(d).slice(0,10)+'T00:00:00');return isNaN(x)?esc(d):x.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})};
+const ago=t=>{try{const d=new Date(String(t).replace(' ','T')),m=Math.round((Date.now()-d)/60000);if(isNaN(m))return '';if(m<1)return 'just now';if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' h ago';if(m<10080)return Math.round(m/1440)+' d ago';return fdate(t)}catch(e){return ''}};
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const chipFor=s=>({'Completed':'c-green','In progress':'c-blue','Confirmed':'c-slate','Delayed':'c-red','On hold':'c-amber','Open':'c-blue','In progress ':'c-blue','Waiting for customer':'c-amber','Resolved':'c-green','Closed':'c-slate','Paid':'c-green','Partly paid':'c-amber','Overdue':'c-red','Due':'c-blue','Approved':'c-green','Changes requested':'c-amber'})[s]||'c-slate';
+const chip=s=>`<span class="chip ${chipFor(s)}">${esc(s)}</span>`;
+/* ---------- sign in / out ---------- */
+function trustInit(){try{$('#lt1').innerHTML=ic('check')+'Secure sign-in';$('#lt2').innerHTML=ic('check')+'You only see your own data';const r=localStorage.getItem('cp_rid');if(r){$('#lid').value=r;$('#lrem').checked=true}}catch(e){}}
+function togglePw(){const i=$('#lpw');i.type=i.type==='password'?'text':'password'}
+async function doLogin(){const id=$('#lid').value.trim().toLowerCase(),pw=$('#lpw').value,e=$('#lerr'),b=$('#lbtn');e.classList.add('hide');if(!id||!pw){e.textContent='Enter your login ID and password.';e.classList.remove('hide');return}b.disabled=true;b.textContent='Signing in…';
+ try{const r=await fetch('/api/ulogin',{method:'POST',body:JSON.stringify({i:id,p:pw,o:''})});let j={};try{j=await r.json()}catch(x){}
+  if(!r.ok){e.textContent=r.status===429?'Too many attempts. Please wait a minute and try again.':(j.m||'Incorrect login ID or password.');e.classList.remove('hide');return}
+  try{if($('#lrem').checked)localStorage.setItem('cp_rid',id);else localStorage.removeItem('cp_rid')}catch(x){}TOK=j.t;const me=await (await fetch('/api/me?tok='+encodeURIComponent(TOK))).json();
+  if(me.role!=='customer'){await fetch('/api/logout?tok='+encodeURIComponent(TOK),{method:'POST',body:'{}'});TOK='';e.textContent='This page is for customers. Skyline staff please use the staff login.';e.classList.remove('hide');return}
+  try{sessionStorage.setItem('cp_tok',TOK)}catch(x){}history.replaceState(null,'',location.pathname);start()
+ }catch(x){e.textContent='Cannot connect. Check your internet and try again.';e.classList.remove('hide')}finally{b.disabled=false;b.textContent='Sign in'}}
+async function logout(silent){try{if(TOK)await fetch('/api/logout?tok='+encodeURIComponent(TOK),{method:'POST',body:'{}'})}catch(e){}TOK='';D=null;try{sessionStorage.removeItem('cp_tok')}catch(e){}clearInterval(TIMER);$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lpw').value='';if(!silent)toast('Signed out')}
+async function start(){
+ try{const me=await api('/api/me');if(me.role!=='customer'){throw Error('x')}}catch(e){logout(true);return}
+ $('#login').classList.add('hide');$('#app').classList.remove('hide');$('#outBtn').innerHTML=ic('out');$('#pwEye').innerHTML=ic('eye');
+ await load(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(!document.hidden&&!$('#modalRoot').children.length)load(false)},30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOK)load(false)});
+}
+async function load(first){try{const d=await api('/api/cp/all');const rank=o=>o.status==='Completed'?1:0;d.orders.sort((a,b)=>rank(a)-rank(b)||(a.due_date||'9').localeCompare(b.due_date||'9'));const sig=JSON.stringify(d,(k,v)=>k==='now'||k==='last_seen'?undefined:v);if(first||!D||D._sig!==sig){const ls=first?d.last_seen:D.last_seen;D=d;D._sig=sig;D.last_seen=ls||'';cAlert(first);draw()}}catch(e){if(first){$('#main').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}}
+
+/* ---------- v1.7 notifications: iPhone-style banner + notification centre ---------- */
+const getDis=()=>{try{return JSON.parse(localStorage.getItem('cp_dis_'+(D&&D.profile&&D.profile.uid))||'[]')}catch(e){return[]}};
+const setDis=a=>{try{localStorage.setItem('cp_dis_'+D.profile.uid,JSON.stringify(a.slice(-300)))}catch(e){}};
+function cItems(){if(!D)return[];const dis=getDis(),L=[],td=(D.now||'').slice(0,10);
+ (D.docs||[]).filter(d=>d.needs_approval&&!d.approval).forEach(d=>L.push({id:'d'+d.id,title:'Drawing waiting for your approval',body:d.title,kind:'doc',at:d.at,unread:true,to:['docs','approve']}));
+ (D.tickets||[]).filter(t=>t.last_side==='skyline'&&!['Closed','Resolved'].includes(t.status)).forEach(t=>L.push({id:'t'+t.id+'_'+t.replies,title:'Skyline replied to your request',body:t.subject,kind:'support',at:t.updated_at,unread:true,to:['support',t.id]}));
+ (D.invoices||[]).filter(i=>i.balance>0&&i.due_date&&i.due_date<td).forEach(i=>L.push({id:'i'+i.id+'_'+i.due_date,title:'Invoice overdue',body:(i.inv_no||'Invoice')+' · balance '+inr(i.balance),kind:'invoice',at:i.due_date+' 00:00:00',unread:true,to:['invoices']}));
+ (D.updates||[]).slice(0,20).forEach(u=>{const o=orderById(u.order_id);L.push({id:'u'+u.id,title:u.text,body:o?o.order_no+' · '+o.title:'',kind:'order',at:u.at,unread:isNew(u),to:['orders',u.order_id]})});
+ return L.filter(x=>!dis.includes(x.id)).sort((a,b)=>String(b.at).localeCompare(String(a.at)))}
+function cBell(){const el=$('#cbell');if(!el)return;const n=cItems().filter(x=>x.unread).length;el.innerHTML=ic('bell')+(n?`<span class="cbadge">${n>99?'99+':n}</span>`:'')}
+function cDraw(){const L=cItems();IOSN.centre($('#cpanel'),L,{onopen:it=>{$('#cpanel').classList.add('hide');go(...it.to)},onclear:()=>{setDis(getDis().concat(cItems().map(x=>x.id)));cBell();cDraw()},onremove:it=>{setDis(getDis().concat([it.id]));cBell();cDraw()}})}
+function cToggle(e){e.stopPropagation();const p=$('#cpanel');if(p.classList.contains('hide')){cDraw();p.classList.remove('hide')}else p.classList.add('hide')}
+document.addEventListener('click',e=>{const p=$('#cpanel');if(p&&!p.classList.contains('hide')&&!p.contains(e.target)&&!e.target.closest('#cbell'))p.classList.add('hide')});
+let SEENMAX=-1;
+function cAlert(first){const L=cItems(),mx=Math.max(0,...(D.updates||[]).map(u=>u.id));
+ if(first){const n=L.filter(x=>x.unread).length;let shown=false;try{shown=!!sessionStorage.getItem('cp_ban');sessionStorage.setItem('cp_ban','1')}catch(e){}if(n&&!shown){setTimeout(()=>{const f=L.filter(x=>x.unread)[0];IOSN.banner({app:'Skyline Portal',title:n===1?f.title:n+' new updates for you',body:n===1?f.body:f.title,kind:f.kind,logo:'/icon-192.png',onclick:()=>go(...f.to)});IOSN.ding()},700)}}
+ else if(SEENMAX>=0&&mx>SEENMAX){const u=(D.updates||[]).filter(x=>x.id>SEENMAX)[0];if(u){const o=orderById(u.order_id);IOSN.banner({app:'Skyline Portal',title:u.text,body:o?o.order_no+' · '+o.title:'',kind:'order',logo:'/icon-192.png',onclick:()=>go('orders',u.order_id)});IOSN.ding()}}
+ SEENMAX=mx}
+/* ---------- navigation ---------- */
+const NAV=[['home','home','Home'],['orders','box','Orders'],['docs','file','Documents'],['invoices','rupee','Invoices'],['support','chat','Support'],['partners','chat','Partners']];
+function badges(){const a=(D.docs||[]).filter(d=>d.needs_approval&&!d.approval).length,t=(D.tickets||[]).filter(x=>x.last_side==='skyline'&&!['Closed','Resolved'].includes(x.status)).length;return {docs:a,support:t}}
+function go(p,id){PAGE=p;if(p==='orders')SEL=id||0;if(p==='support')TSEL=id||0;if(p==='docs'&&id==='approve')FILT='Needs approval';scrollTo({top:0});draw()}
+function draw(){if(!D)return;$('#whoName').textContent=D.profile.company||D.profile.uid;cBell();const b=badges();
+ const nav=NAV.concat([['profile','user','Profile']]);
+ $('#tabs').innerHTML=NAV.map(([k,i,n])=>`<button class="tab ${PAGE===k?'on':''}" onclick="go('${k}')">${ic(i)}${n}${b[k]?`<span class="dot">${b[k]}</span>`:''}</button>`).join('')+`<button class="tab ${PAGE==='profile'?'on':''}" onclick="go('profile')">${ic('user')}Profile</button>`;
+ $('#bnav').innerHTML=nav.map(([k,i,n])=>`<button class="${PAGE===k?'on':''}" onclick="go('${k}')">${ic(i)}<span>${n}</span>${b[k]?`<span class="dot">${b[k]}</span>`:''}</button>`).join('');
+ ({home:pHome,orders:pOrders,docs:pDocs,invoices:pInvoices,support:pSupport,partners:pPartners,profile:pProfile}[PAGE]||pHome)()}
+function head(t,s,act){return `<div class="pagehead"><div><h2>${t}</h2>${s?`<p>${s}</p>`:''}</div>${act||''}</div>`}
+/* ---------- helpers ---------- */
+const orderById=id=>(D.orders||[]).find(o=>o.id==id);
+const isNew=u=>D.last_seen&&String(u.at)>D.last_seen;
+function segs(o){let h='';for(let i=0;i<9;i++)h+=`<i class="${i<o.stage?'d':i===o.stage&&o.status!=='On hold'?'c':''}"></i>`;return `<div class="seg" aria-hidden="true">${h}</div>`}
+function orderCard(o){return `<div class="order" onclick="go('orders',${o.id})" tabindex="0" onkeydown="if(event.key==='Enter')go('orders',${o.id})"><div class="otop"><div style="min-width:0"><div class="no">${esc(o.order_no)}</div><h4>${esc(o.title)}</h4></div>${chip(o.status)}</div>
+ <div class="meta">${o.product?`<span>${ic('box')}${esc(o.product)}</span>`:''}${o.site?`<span>${ic('pin')}${esc(o.site)}</span>`:''}${o.due_date?`<span>${ic('cal')}Due ${fdate(o.due_date)}</span>`:''}</div>
+ ${segs(o)}<div class="prow"><span class="muted">${o.stage>=9?'All stages complete':'Now: <b style="color:var(--ink)">'+esc(o.current)+'</b>'}</span><b>${o.percent}%</b></div></div>`}
+function updRow(u,showOrder){const o=orderById(u.order_id);return `<div class="fi"><div class="pin">${ic(u.stage>=9?'check':'clock')}</div><div style="min-width:0"><b>${esc(u.text)}${isNew(u)?'<span class="new">NEW</span>':''}</b><small>${showOrder&&o?esc(o.title)+' · ':''}${ago(u.at)}</small></div></div>`}
+/* ---------- HOME ---------- */
+function pHome(){const p=D.profile,act=D.orders.filter(o=>o.status!=='Completed'),appr=D.docs.filter(d=>d.needs_approval&&!d.approval),out=D.invoices.reduce((a,i)=>a+i.balance,0),openT=D.tickets.filter(t=>!['Resolved','Closed'].includes(t.status)),od=D.invoices.filter(i=>i.balance>0&&i.due_date&&i.due_date<D.now.slice(0,10));
+ const c=D.contact||{},who=esc(p.contact||p.company);
+ $('#main').innerHTML=`<section class="hero"><div><div class="hi">${greet()}${p.contact?', '+esc(p.contact.split(' ')[0]):''}</div><h2>${esc(p.company)}</h2><p>${act.length?`You have <b>${act.length}</b> active order${act.length>1?'s':''} with us. ${appr.length?`<b>${appr.length}</b> drawing${appr.length>1?'s are':' is'} waiting for your approval.`:'Everything is on track.'}`:'Welcome to your Skyline customer portal.'}</p></div>
+ <div class="acts"><button class="btn" onclick="openTicket('')">${ic('plus')}New request</button><button class="btn ghost" onclick="openTicket('New enquiry / quotation')">${ic('file')}Request a quote</button></div></section>
+ <div class="kpis">
+  <div class="card kpi" onclick="go('orders')"><div class="ico blue">${ic('box')}</div><div><span>Active orders</span><b>${act.length}</b><small>${D.orders.length} in total</small></div></div>
+  <div class="card kpi" onclick="go('docs','approve')"><div class="ico ${appr.length?'amber':'green'}">${ic(appr.length?'alert':'check')}</div><div><span>Awaiting your approval</span><b>${appr.length}</b><small>${appr.length?'Tap to review':'Nothing pending'}</small></div></div>
+  <div class="card kpi" onclick="go('invoices')"><div class="ico ${od.length?'red':'brand'}">${ic('rupee')}</div><div><span>Outstanding</span><b>${inr(out)}</b><small>${od.length?od.length+' overdue':'No overdue invoice'}</small></div></div>
+  <div class="card kpi" onclick="go('support')"><div class="ico green">${ic('chat')}</div><div><span>Open requests</span><b>${openT.length}</b><small>${D.tickets.length} raised so far</small></div></div>
+ </div>
+ <div class="cols"><div class="stack">
+  ${appr.length?`<div class="approve"><h4>${ic('alert')}Please review &amp; approve</h4><p class="muted small" style="margin:4px 0 12px">Production starts after your drawing approval.</p>${appr.slice(0,3).map(d=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px dashed #f0c9ce"><div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(d.title)}</b><div class="small muted">${esc(orderLabel(d.order_id))}</div></div><button class="btn sm" onclick="go('docs','approve')">Review</button></div>`).join('')}</div>`:''}
+  <div class="card"><div class="cardhead"><h3>My orders</h3>${D.orders.length>3?`<button class="btn ghost sm" onclick="go('orders')">View all</button>`:''}</div>
+  <div class="olist">${D.orders.slice(0,4).map(orderCard).join('')||`<div class="empty">${ic('box')}<br>No orders yet. Your orders will appear here once Skyline confirms them.</div>`}</div></div></div>
+  <div class="stack"><div class="card"><div class="cardhead"><h3>Latest updates</h3></div><div class="feed">${D.updates.slice(0,7).map(u=>updRow(u,true)).join('')||`<div class="empty">${ic('clock')}<br>Updates on your orders will show here.</div>`}</div></div>
+  <div class="card ccard"><h3>Your Skyline contact</h3><p>Questions about an order? Reach us directly or raise a request here.</p>
+   <div class="crow">${ic('user')}<span>${esc(c.owner||'Skyline Project & Engineers')}${c.title?' · '+esc(c.title):''}</span></div>
+   ${c.phone?`<div class="crow">${ic('phone')}<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>`:''}${c.email?`<div class="crow">${ic('mail')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>`:''}
+   <button class="btn ghost sm" style="margin-top:10px;background:#ffffff1c;color:#fff;border-color:#ffffff33" onclick="openFeedback()">${ic('star')}Give feedback</button></div></div></div>`}
+const orderLabel=id=>{const o=orderById(id);return o?o.order_no+' · '+o.title:'General'};
+/* ---------- ORDERS ---------- */
+function pOrders(){if(SEL&&orderById(SEL))return pOrder(orderById(SEL));SEL=0;
+ $('#main').innerHTML=head('My orders','Track every stage from order confirmation to handover.',`<button class="btn" onclick="openTicket('New enquiry / quotation')">${ic('plus')}New enquiry</button>`)+`<div class="olist" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))">${D.orders.map(orderCard).join('')||`<div class="empty" style="grid-column:1/-1">${ic('box')}<br>No orders yet.</div>`}</div>`}
+function pOrder(o){const ups=D.updates.filter(u=>u.order_id==o.id),docs=D.docs.filter(d=>d.order_id==o.id),inv=D.invoices.filter(i=>i.order_id==o.id),tks=D.tickets.filter(t=>t.order_id==o.id);
+ const doneAt=i=>{const u=ups.slice().reverse().find(x=>x.stage===i+1);return u?fdate(u.at):''};
+ const tl=D.stages.map((s,i)=>{const st=i<o.stage?'d':(i===o.stage&&o.status!=='On hold'?'c':'');return `<li class="${st}"><span class="dot">${st==='d'?ic('check'):''}</span><b>${esc(s)}</b><small>${st==='d'?'Completed '+doneAt(i):st==='c'?'In progress now':'Upcoming'}</small></li>`}).join('');
+ $('#main').innerHTML=`<button class="back" onclick="go('orders')">${ic('back')}All orders</button>
+ <div class="card"><div class="otop"><div style="min-width:0"><div class="no muted small" style="font-weight:700">${esc(o.order_no)}</div><h2 style="font-size:clamp(20px,2.6vw,26px);letter-spacing:-.4px;overflow-wrap:anywhere">${esc(o.title)}</h2></div>${chip(o.status)}</div>
+ <div class="dgrid"><div><span>Product</span><b>${esc(o.product||'—')}</b></div><div><span>Site / location</span><b>${esc(o.site||'—')}</b></div><div><span>Quantity</span><b>${esc(o.qty||'—')}</b></div><div><span>PO number</span><b>${esc(o.po_no||'—')}</b></div><div><span>PO date</span><b>${fdate(o.po_date)}</b></div><div><span>Promised delivery</span><b>${fdate(o.due_date)}</b></div></div>
+ ${o.spec?`<div style="margin-top:14px;padding:12px 14px;background:var(--slatesoft);border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap"><span class="small muted" style="font-weight:700;letter-spacing:.3px;text-transform:uppercase">Specification</span><br>${esc(o.spec)}</div>`:''}
+ ${o.note?`<div style="margin-top:10px" class="muted small">Note from Skyline: ${esc(o.note)}</div>`:''}</div>
+ <div class="cols" style="margin-top:18px"><div class="stack"><div class="card"><div class="cardhead"><h3>Progress</h3><b style="font-size:20px">${o.percent}%</b></div>${segs(o)}<ul class="tl" style="margin-top:18px">${tl}</ul></div></div>
+ <div class="stack"><div class="card"><div class="cardhead"><h3>Updates</h3></div><div class="feed">${ups.slice(0,12).map(u=>updRow(u,false)).join('')||'<div class="muted">No updates yet.</div>'}</div></div>
+ <div class="card"><div class="cardhead"><h3>Documents</h3></div>${docs.map(d=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)"><div style="min-width:0"><b style="overflow-wrap:anywhere;font-size:14px">${esc(d.title)}</b><div class="small muted">${esc(d.category)}</div></div>${d.file_name?`<button class="btn ghost sm" onclick="dl(${d.id})">${ic('down')}</button>`:''}</div>`).join('')||'<div class="muted small">No documents for this order yet.</div>'}</div>
+ ${inv.length?`<div class="card"><div class="cardhead"><h3>Invoices</h3></div>${inv.map(i=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)"><b style="font-size:14px">${esc(i.inv_no)}</b><span>${inr(i.amount)} ${chip(invStatus(i))}</span></div>`).join('')}</div>`:''}
+ <button class="btn ghost" onclick="openTicket('',${o.id})">${ic('chat')}Raise a request for this order</button>
+ ${tks.length?`<div class="small muted">${tks.length} request${tks.length>1?'s':''} raised for this order — see Support.</div>`:''}</div></div>`}
+/* ---------- DOCUMENTS ---------- */
+async function dl(id){try{const r=await fetch('/api/cp/doc?id='+id+'&tok='+encodeURIComponent(TOK));if(!r.ok)throw Error('File not available');const b=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const m=cd.match(/filename\*=UTF-8''(.+)$/);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=m?decodeURIComponent(m[1]):'document';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast(e.message)}}
+const ext=n=>{const m=String(n||'').match(/\.([A-Za-z0-9]{1,5})$/);return m?m[1].toUpperCase():'FILE'};
+function docCard(d){const cls=/Drawing/.test(d.category)?'draw':/Invoice|Quotation|Purchase/.test(d.category)?'inv':/report|Certificate/i.test(d.category)?'rep':'';
+ return `<div class="doc ${cls}"><div class="fi2">${esc(ext(d.file_name))}</div><div class="tx"><h4>${esc(d.title)}</h4><small>${esc(d.category)} · ${esc(orderLabel(d.order_id))} · ${fdate(d.at)}</small><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${d.file_name?`<button class="btn ghost sm" onclick="dl(${d.id})">${ic('down')}Download</button>`:''}${d.needs_approval&&d.approval?chip(d.approval):''}</div></div></div>`}
+function pDocs(){const appr=D.docs.filter(d=>d.needs_approval&&!d.approval);const cats=['All'].concat(appr.length?['Needs approval']:[]).concat([...new Set(D.docs.map(d=>d.category))]);if(!cats.includes(FILT))FILT='All';
+ let L=D.docs;if(FILT==='Needs approval')L=appr;else if(FILT!=='All')L=L.filter(d=>d.category===FILT);if(QRY)L=L.filter(d=>(d.title+' '+d.category+' '+orderLabel(d.order_id)).toLowerCase().includes(QRY.toLowerCase()));
+ $('#main').innerHTML=head('Documents','Drawings, reports, certificates and manuals for your orders.')+
+ (appr.length&&FILT!=='Needs approval'?`<div class="approve"><h4>${ic('alert')}${appr.length} drawing${appr.length>1?'s':''} waiting for your approval</h4><p class="muted small" style="margin:4px 0 0">Please review each drawing and approve it or request changes.</p><button class="btn sm" style="margin-top:10px" onclick="FILT='Needs approval';draw()">Review now</button></div>`:'')+
+ `<div class="filters">${cats.map(c=>`<button class="fchip ${FILT===c?'on':''}" onclick="FILT=this.dataset.c;draw()" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<input class="search" id="dq" placeholder="Search documents" value="${esc(QRY)}" oninput="QRY=this.value;clearTimeout(window._dq);window._dq=setTimeout(()=>{draw();const e=$('#dq');e.focus();e.setSelectionRange(99,99)},250)"></div>`+
+ (FILT==='Needs approval'?L.map(d=>`<div class="approve"><h4>${ic('file')}${esc(d.title)}</h4><div class="small muted" style="margin:3px 0 12px">${esc(orderLabel(d.order_id))} · ${fdate(d.at)}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${d.file_name?`<button class="btn ghost sm" onclick="dl(${d.id})">${ic('down')}View drawing</button>`:''}<button class="btn green sm" onclick="decide(${d.id},'Approved')">${ic('check')}Approve</button><button class="btn danger sm" onclick="decide(${d.id},'Changes requested')">Request changes</button></div></div>`).join('')||`<div class="empty">${ic('check')}<br>Nothing is waiting for approval.</div>`:`<div class="dgrid2">${L.map(docCard).join('')||`<div class="empty" style="grid-column:1/-1">${ic('file')}<br>No documents found.</div>`}</div>`)}
+function decide(id,dec){const d=D.docs.find(x=>x.id===id);if(dec==='Approved'){modal(`<h3>Approve this drawing?</h3><p class="sub">${esc(d.title)}<br>By approving, you confirm the drawing can go to production.</p><div class="field"><label>Comment (optional)</label><textarea id="dn" style="min-height:80px"></textarea></div><div class="mact"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green" onclick="sendDecision(${id},'Approved')">${ic('check')}Yes, approve</button></div>`)}
+ else modal(`<h3>Request changes</h3><p class="sub">${esc(d.title)}<br>Tell us what should change. Our design team will revise and send it again.</p><div class="field"><label>What should change?</label><textarea id="dn" placeholder="e.g. Door position on the left side, height 2.4 m"></textarea></div><div class="mact"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="sendDecision(${id},'Changes requested')">Send to Skyline</button></div>`)}
+async function sendDecision(id,dec){try{await api('/api/cp/doc/decide',{id,decision:dec,note:$('#dn').value});closeModal();toast(dec==='Approved'?'Drawing approved. Thank you!':'Sent to our design team.');await load(true)}catch(e){toast(e.message)}}
+/* ---------- INVOICES ---------- */
+const invStatus=i=>i.balance<=0?'Paid':(i.due_date&&i.due_date<D.now.slice(0,10)?'Overdue':(i.paid>0?'Partly paid':'Due'));
+function pInvoices(){const I=D.invoices,tot=I.reduce((a,i)=>a+i.amount,0),paid=I.reduce((a,i)=>a+i.paid,0),out=tot-paid,od=I.filter(i=>i.balance>0&&i.due_date&&i.due_date<D.now.slice(0,10)).reduce((a,i)=>a+i.balance,0);
+ $('#main').innerHTML=head('Invoices &amp; payments','Your billing history with Skyline.')+`<div class="sum"><div class="card"><span>Total billed</span><b>${inr(tot)}</b></div><div class="card"><span>Paid</span><b style="color:var(--green)">${inr(paid)}</b></div><div class="card"><span>Outstanding</span><b>${inr(out)}</b></div><div class="card"><span>Overdue</span><b style="color:${od?'var(--red)':'inherit'}">${inr(od)}</b></div></div>`+
+ (I.length?`<div class="tw"><table><thead><tr><th>Invoice</th><th>Order</th><th>Date</th><th>Due</th><th class="n">Amount</th><th class="n">Balance</th><th>Status</th></tr></thead><tbody>${I.map(i=>`<tr><td><b>${esc(i.inv_no)}</b></td><td>${esc(orderLabel(i.order_id))}</td><td>${fdate(i.inv_date)}</td><td>${fdate(i.due_date)}</td><td class="n">${inr(i.amount)}</td><td class="n"><b>${inr(i.balance)}</b></td><td>${chip(invStatus(i))}</td></tr>`).join('')}</tbody></table></div><p class="muted small" style="margin-top:12px">For payment details or a statement of account, please raise a request or contact our accounts team.</p>`:`<div class="empty">${ic('rupee')}<br>No invoices yet.</div>`)}
+/* ---------- SUPPORT ---------- */
+function pSupport(){if(TSEL)return pTicket(TSEL);
+ $('#main').innerHTML=head('Support','Questions, service requests, complaints and warranty claims.',`<button class="btn" onclick="openTicket('')">${ic('plus')}New request</button>`)+`<div style="display:grid;gap:12px">${D.tickets.map(t=>`<div class="tk" onclick="go('support',${t.id})" tabindex="0" onkeydown="if(event.key==='Enter')go('support',${t.id})"><div class="ti">${ic('chat')}</div><div class="tx"><h4>${esc(t.subject)}</h4><small>#${t.id} · ${esc(t.kind)}${t.order_id?' · '+esc(orderLabel(t.order_id)):''} · ${ago(t.updated_at)}</small></div>${t.last_side==='skyline'&&!['Closed','Resolved'].includes(t.status)?'<span class="new" style="margin:0">REPLY</span>':''}${chip(t.status)}</div>`).join('')||`<div class="empty">${ic('chat')}<br>No requests yet. Tap “New request” if you need help.</div>`}</div>`}
+async function pTicket(id){const t=D.tickets.find(x=>x.id===id);if(!t){TSEL=0;return pSupport()}$('#main').innerHTML=`<div class="skel"></div>`;let r;try{r=await api('/api/cp/ticket?id='+id)}catch(e){toast(e.message);TSEL=0;return pSupport()}
+ const closed=['Closed'].includes(t.status);
+ $('#main').innerHTML=`<button class="back" onclick="go('support')">${ic('back')}All requests</button><div class="card"><div class="otop"><div style="min-width:0"><div class="no muted small" style="font-weight:700">Request #${t.id} · ${esc(t.kind)}</div><h2 style="font-size:clamp(19px,2.4vw,24px);overflow-wrap:anywhere">${esc(t.subject)}</h2><div class="small muted" style="margin-top:4px">${t.order_id?esc(orderLabel(t.order_id))+' · ':''}Priority: ${esc(t.priority)} · Opened ${fdate(t.created_at)}</div></div>${chip(t.status)}</div>
+ <div class="chat" id="chat" style="margin-top:18px">${r.msgs.map(m=>`<div class="msg ${m.side==='customer'?'me':'sk'}">${esc(m.text)}<small>${m.side==='customer'?'You':esc(m.by_name||'Skyline')} · ${ago(m.at)}</small></div>`).join('')||'<div class="muted">No messages yet.</div>'}</div>
+ ${closed?`<p class="muted small">This request is closed. Raise a new request if you need more help.</p>`:`<div class="field"><label>Your message</label><textarea id="rt" placeholder="Write your reply…" style="min-height:90px"></textarea></div><div class="mact"><button class="btn" onclick="sendReply(${t.id},this)">Send reply</button></div>`}</div>`;const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight}
+async function sendReply(id,b){const v=$('#rt').value.trim();if(!v){toast('Write a message first');return}b.disabled=true;try{await api('/api/cp/ticket/reply',{id,text:v});toast('Message sent');await load(true);draw()}catch(e){toast(e.message);b.disabled=false}}
+function openTicket(kind,oid){const kinds=D.ticket_kinds;modal(`<h3>${kind==='New enquiry / quotation'?'Request a quotation':'New request'}</h3><p class="sub">Tell us what you need. We usually reply within one working day.</p>
+ <div class="row"><div class="field"><label>Type</label><select id="tk">${kinds.map(k=>`<option ${k===kind?'selected':''}>${esc(k)}</option>`).join('')}</select></div><div class="field"><label>Priority</label><select id="tp">${D.priorities.map(p=>`<option ${p==='Normal'?'selected':''}>${p}</option>`).join('')}</select></div></div>
+ <div class="field"><label>Related order (optional)</label><select id="to"><option value="0">— None —</option>${D.orders.map(o=>`<option value="${o.id}" ${o.id==oid?'selected':''}>${esc(o.order_no+' · '+o.title)}</option>`).join('')}</select></div>
+ <div class="field"><label>Subject</label><input id="ts" maxlength="140" placeholder="e.g. Quotation for 250 kVA DG canopy"></div>
+ <div class="field"><label>Details</label><textarea id="td" placeholder="Capacity, size, site location, required date, photos or drawing references…"></textarea></div>
+ <div class="mact"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="sendTicket(this)">Submit request</button></div>`)}
+async function sendTicket(b){b.disabled=true;try{const r=await api('/api/cp/ticket',{kind:$('#tk').value,priority:$('#tp').value,order_id:+$('#to').value,subject:$('#ts').value,details:$('#td').value});closeModal();toast('Request sent to Skyline');await load(true);go('support',r.id)}catch(e){toast(e.message);b.disabled=false}}
+/* ---------- PROFILE / FEEDBACK ---------- */
+
+let PCHAT={people:null,sel:'',msgs:null,timer:0};
+async function pcLoad(){try{PCHAT.people=await api('/api/cp/chat/people');if(PCHAT.sel){const j=await api('/api/cp/chat?with='+encodeURIComponent(PCHAT.sel));PCHAT.msgs=j}}catch(e){toast(e.message)}if(PAGE==='partners')pcDraw()}
+function pPartners(){clearInterval(PCHAT.timer);PCHAT.timer=setInterval(()=>{if(PAGE!=='partners'){clearInterval(PCHAT.timer);return}const a=document.activeElement;if(a&&a.id==='pcin'&&a.value)return;pcLoad()},8000);$('#main').innerHTML=head('Partner chat','Message approved partners directly. Skyline can review this chat.')+'<div id=pcbox class=card><p class=muted>Loading…</p></div>';pcLoad()}
+function pcDraw(){const P=PCHAT.people;if(!P)return;const who=P.mine==='Supplier'?'customers':'suppliers';const list=P.people.length?P.people.map(x=>`<button class="btn ${PCHAT.sel===x.uid?'':'ghost'}" style="display:block;width:100%;text-align:left;margin-bottom:6px" onclick="pcOpen('${esc(x.uid)}')"><b>${esc(x.company)}</b>${x.unread?` <span class=dot>${x.unread}</span>`:''}<br><small>${esc(x.last||'No messages yet')}</small></button>`).join(''):`<p class=muted>No ${who} available yet.</p>`;const M=PCHAT.msgs;const thread=PCHAT.sel&&M?`<div id=pcm style="height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:#f4f6fa;border-radius:12px">${M.msgs.length?M.msgs.map(m=>`<div style="max-width:78%;padding:8px 12px;border-radius:14px;${m.sender===M.me?'align-self:flex-end;background:#2463eb;color:#fff':'align-self:flex-start;background:#fff'}">${esc(m.text)}<div style="font-size:10px;opacity:.7;margin-top:2px">${esc((m.at||'').slice(5,16))}</div></div>`).join(''):'<p class=muted>Say hello 👋</p>'}</div><div style="display:flex;gap:8px;margin-top:8px"><input id=pcin maxlength=1000 placeholder="Type a message…" style="flex:1" onkeydown="if(event.key==='Enter')pcSend()"><button class=btn onclick="pcSend()">Send</button></div>`:`<p class=muted>Choose a ${P.mine==='Supplier'?'customer':'supplier'} to start chatting.</p>`;$('#pcbox').innerHTML=`<div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:16px"><div>${list}</div><div><h3 style="margin:0 0 8px">${esc(M&&PCHAT.sel?M.company:'')}</h3>${thread}</div></div>`;const m=$('#pcm');if(m)m.scrollTop=m.scrollHeight}
+async function pcOpen(u){PCHAT.sel=u;PCHAT.msgs=null;await pcLoad()}
+async function pcSend(){const i=$('#pcin'),v=(i.value||'').trim();if(!v)return;i.value='';try{await api('/api/cp/chat',{to:PCHAT.sel,text:v});await pcLoad()}catch(e){toast(e.message);i.value=v}}
+function pProfile(){const p=D.profile;$('#main').innerHTML=head('My profile','Your company details held by Skyline.')+`<div class="cols"><div class="card"><div class="cardhead"><h3>Contact details</h3></div>
+ <div class="dgrid" style="margin:0 0 18px"><div><span>Company</span><b>${esc(p.company)}</b></div><div><span>Login ID</span><b>${esc(p.uid)}</b></div><div><span>GST number</span><b>${esc(p.gst||'—')}</b></div><div><span>City</span><b>${esc(p.city||'—')}</b></div><div style="grid-column:1/-1"><span>Address</span><b>${esc(p.address||'—')}</b></div></div>
+ <div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px"><div class="field"><label>Contact person</label><input id="pc" value="${esc(p.contact)}" maxlength="80"></div><div class="field"><label>Phone</label><input id="pp" value="${esc(p.phone)}" maxlength="30" inputmode="tel"></div><div class="field"><label>Email</label><input id="pe" value="${esc(p.email)}" maxlength="120" inputmode="email"></div></div>
+ <button class="btn" onclick="saveProfile(this)">Save changes</button></div>
+ <div class="stack"><div class="card"><div class="cardhead"><h3>Change password</h3></div><div class="field"><label>Current password</label><input id="op" type="password" autocomplete="current-password"></div><div class="field"><label>New password (min 8 characters)</label><input id="np" type="password" autocomplete="new-password"></div><button class="btn dark" onclick="savePw(this)">Update password</button></div>
+ <div class="card"><div class="cardhead"><h3>Share your experience</h3></div><p class="muted" style="margin-bottom:12px">Your feedback helps us improve our products and service.</p><button class="btn ghost" onclick="openFeedback()">${ic('star')}Give feedback</button></div>
+ <button class="btn ghost" onclick="logout()">${ic('out')}Sign out</button></div></div>`}
+async function saveProfile(b){b.disabled=true;try{await api('/api/cp/profile',{contact:$('#pc').value,phone:$('#pp').value,email:$('#pe').value});toast('Saved');await load(true)}catch(e){toast(e.message)}b.disabled=false}
+async function savePw(b){const o=$('#op').value,n=$('#np').value;if(n.length<8||!/[A-Za-z]/.test(n)||!/\d/.test(n)){toast('Use at least 8 characters with letters and numbers');return}b.disabled=true;try{const r=await fetch('/api/mypw?tok='+encodeURIComponent(TOK),{method:'POST',body:JSON.stringify({o,p:n})});if(!r.ok)throw Error('Current password is not correct');$('#op').value=$('#np').value='';toast('Password updated')}catch(e){toast(e.message)}b.disabled=false}
+let RATE=5;
+function openFeedback(){RATE=5;modal(`<h3>Share your feedback</h3><p class="sub">How was your experience with Skyline?</p><div class="stars" id="stars"></div><div class="row"><div class="field"><label>About</label><select id="fa"><option>Overall</option><option>Product quality</option><option>Delivery</option><option>Installation</option><option>Communication</option><option>Service</option></select></div><div class="field"><label>Type</label><select id="ft"><option>Feedback</option><option>Appreciation</option><option>Complaint</option></select></div></div><div class="field"><label>Your comments</label><textarea id="fd"></textarea></div><div class="mact"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="sendFeedback(this)">Send feedback</button></div>`);paintStars()}
+function paintStars(){$('#stars').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" class="${i<=RATE?'on':''}" onclick="RATE=${i};paintStars()" aria-label="${i} star">★</button>`).join('')}
+async function sendFeedback(b){b.disabled=true;try{await api('/api/cp/feedback',{rating:RATE,area:$('#fa').value,type:$('#ft').value,details:$('#fd').value});closeModal();toast('Thank you for your feedback!')}catch(e){toast(e.message);b.disabled=false}}
+/* ---------- modal ---------- */
+function modal(h){const r=$('#modalRoot');r.innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`;const f=r.querySelector('input,textarea,select');if(f&&innerWidth>700)f.focus()}
+function closeModal(){$('#modalRoot').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&!$('#login').classList.contains('hide')&&e.target.closest('#login'))doLogin()});
+/* ---------- boot ---------- */
+(function(){$('#pwEye').innerHTML=ic('eye');trustInit();if(TOK){start()}else{$('#login').classList.remove('hide');try{history.replaceState(null,'',location.pathname)}catch(e){}}})();
+</script>
+</body>
+</html>

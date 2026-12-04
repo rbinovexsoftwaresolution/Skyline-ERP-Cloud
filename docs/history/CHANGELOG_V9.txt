@@ -1,0 +1,16 @@
+SKYLINE ERP v1.1.1 FINAL UI-MERGED UPDATE
+- Sidebar groups cleaned into 13 clear owner departments; every existing UI module appears once, with module search retained.
+- Employee sidebar still follows the existing department/role permissions and has no duplicate links.
+- Finance & Operations Core is linked under Accounts and reuses the active owner session.
+- Stock movement direction is now automatic from the selected movement type; mismatches and backdated issues using future receipts are rejected.
+- Bank journal matching is one-to-one; bank debit/credit wording and GST date validation corrected.
+- Both server.py and server_production.py support the core endpoints and validate backup ZIP paths.
+- See FINAL_HANDOVER.md for full test results and known limits.
+
+SKYLINE ERP V9
+- Owner dashboard rebuilt minimal: 4 KPIs, quick actions, needs-attention list, department-wise customer rating. Old layout kept under 'Detailed view'.
+- Gmail / Outlook: sidebar page with Compose/Open buttons, latest-emails inbox (IMAP, App Password), one-click provider setup in Email settings, reply-by-Gmail/Outlook from feedback rows.
+- Email alert to owner when a customer sends a complaint or rating of 1-2 (uses saved SMTP settings).
+- Customer QR feedback page redesigned: department cards/colours, face rating, department-specific rating areas, optional name/mobile/email, thank-you screen.
+- TV: completely new player (glass design, animated background, progress bar, ticker, on-screen controls), AI voice reads every slide (browser speech), generated background music that lowers while the voice speaks (calm / corporate / uplift). New editor: toggle slides, voice/speed, music style/volume, custom slides with quick presets, optional voice text, reorder.
+- Fix: customer QR not appearing on a new database - 10 default departments are now created once on first start (edit/delete them in Departments).

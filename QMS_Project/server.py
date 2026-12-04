@@ -5,6 +5,7 @@ B=os.path.dirname(sys.executable if getattr(sys,'frozen',False) else os.path.abs
 sys.path.insert(0,os.path.join(B,'vendor'))
 import qrcode
 import erp_core
+import portal as PT   # v1.6: customer portal (customer logins, orders, documents, invoices, support)
 D=B+'/data';F=D+'/files';PH=D+'/photos';K=B+'/backups';W=B+'/web';PORT=8765
 for p in(D,F,K,PH):os.makedirs(p,exist_ok=True)
 def db():
@@ -34,7 +35,8 @@ def gs(c,k):
     r=c.execute('select v from s where k=?',(k,)).fetchone();return r[0] if r else ''
 def ss(c,k,v):c.execute('insert or replace into s values(?,?)',(k,v));c.commit()
 
-DEPT_KINDS={'daily_report','weekly_report','task','safety_inspection','hazard','meeting_action','quality_ncr','production_log','maintenance','purchase_request','dispatch','leave_request','expense_request','design_change','stock_request','sales_followup','training','handover','inspection_report','calibration','customer_complaint','audit_action','rework_rejection','tool_die','grn_receipt','material_issue','vendor_evaluation','po_followup','invoice_followup','payment_followup','recruitment','attendance_exception','appraisal','incident_report','ppe_issue','work_permit','fire_drill','gate_pass','drawing_release','quotation','breakdown','lubrication','shift_plan','tender'}
+NF_PAGE=b"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Skyline ERP</title><body style='font-family:Segoe UI,Arial,sans-serif;background:#0b1530;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center'><div><h1 style='margin:0 0 8px'>Page not found</h1><p style='opacity:.75'>This link is not available. Use the buttons below.</p><p><a href='/' style='color:#fff;background:#2563eb;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600'>Staff / Owner login</a> &nbsp; <a href='/customer.html' style='color:#fff;background:#b91c1c;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600'>Customer portal</a></p></div>"
+DEPT_KINDS={'daily_report','weekly_report','task','safety_inspection','hazard','meeting_action','quality_ncr','production_log','maintenance','purchase_request','dispatch','leave_request','expense_request','design_change','stock_request','sales_followup','training','handover','inspection','pdi','customer_issue','rework','grn','vendor_eval','payment_followup','drawing_approval','gate_pass','quotation','order_review','recruitment','site_visit','installation','service_call','amc','oee_log','material_issue','calibration','audit','stock_audit','scrap_disposal','po_followup','rate_contract','gst_task','budget_review','appraisal','attendance_exception','bom_release','incident','transport_booking','pod_followup','lead','tender','pm_schedule','spare_request','snag_list'}
 DEPT_PRIORITIES={'Low','Normal','High','Critical'}
 DEPT_STATUSES={'Open','In Progress','Waiting','Completed','Cancelled'}
 MD_KINDS=('task','followup','decision')
@@ -44,16 +46,30 @@ def _vdate(x):
     x=str(x or '')[:10]
     if not x:return ''
     time.strptime(x,'%Y-%m-%d');return x
+DEPT_FILE_BAD=('.exe','.bat','.cmd','.com','.scr','.msi','.js','.vbs','.ps1','.dll','.jar','.sh','.html','.htm','.svg')
+def dept_files_map(c,ids):
+    m={}
+    ids=[int(i) for i in ids if i]
+    if not ids:return m
+    for r in c.execute('select id,item_id,name,size,created_by,created_at from dept_files where item_id in (%s) order by id'%','.join('?'*len(ids)),ids):
+        m.setdefault(r['item_id'],[]).append({'id':r['id'],'n':r['name'],'s':r['size'],'by':r['created_by'],'at':r['created_at']})
+    return m
 def dept_init(c):
     c.executescript("""
     CREATE TABLE IF NOT EXISTS dept_items(id INTEGER PRIMARY KEY AUTOINCREMENT,dept TEXT NOT NULL,kind TEXT NOT NULL,title TEXT NOT NULL,details TEXT NOT NULL DEFAULT '',assignee TEXT NOT NULL DEFAULT '',due_date TEXT NOT NULL DEFAULT '',priority TEXT NOT NULL DEFAULT 'Normal',status TEXT NOT NULL DEFAULT 'Open',approval_status TEXT NOT NULL DEFAULT 'Not Required',approval_note TEXT NOT NULL DEFAULT '',created_by TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,is_demo INTEGER NOT NULL DEFAULT 0);
     CREATE INDEX IF NOT EXISTS dept_items_scope ON dept_items(dept,created_at DESC);
+    CREATE TABLE IF NOT EXISTS dept_files(id INTEGER PRIMARY KEY AUTOINCREMENT,item_id INTEGER NOT NULL,dept TEXT NOT NULL,name TEXT NOT NULL,stored TEXT NOT NULL,mime TEXT NOT NULL DEFAULT '',size INTEGER NOT NULL DEFAULT 0,created_by TEXT NOT NULL DEFAULT '',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+    CREATE INDEX IF NOT EXISTS dept_files_item ON dept_files(item_id);
     CREATE TABLE IF NOT EXISTS dept_notes(id INTEGER PRIMARY KEY AUTOINCREMENT,dept TEXT NOT NULL,note TEXT NOT NULL,color TEXT NOT NULL DEFAULT 'yellow',pinned INTEGER NOT NULL DEFAULT 0,created_by TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
     CREATE INDEX IF NOT EXISTS dept_notes_scope ON dept_notes(dept,created_at DESC);
     CREATE TABLE IF NOT EXISTS dept_meetings(id INTEGER PRIMARY KEY AUTOINCREMENT,dept TEXT NOT NULL,meeting_type TEXT NOT NULL DEFAULT 'Weekly',title TEXT NOT NULL,meeting_date TEXT NOT NULL,meeting_time TEXT NOT NULL DEFAULT '10:00',agenda TEXT NOT NULL DEFAULT '',minutes TEXT NOT NULL DEFAULT '',attendees TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'Scheduled',approval_status TEXT NOT NULL DEFAULT 'Not Required',created_by TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,is_demo INTEGER NOT NULL DEFAULT 0);
     CREATE INDEX IF NOT EXISTS dept_meetings_scope ON dept_meetings(dept,meeting_date DESC);
+    CREATE TABLE IF NOT EXISTS meeting_rsvp(mid INTEGER NOT NULL,dept TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'Pending',decided_by TEXT NOT NULL DEFAULT '',at TEXT NOT NULL DEFAULT '',PRIMARY KEY(mid,dept));
     CREATE TABLE IF NOT EXISTS dept_notifs(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',kind TEXT NOT NULL DEFAULT 'info',ref_id INTEGER NOT NULL DEFAULT 0,is_read INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
     CREATE INDEX IF NOT EXISTS dept_notifs_uid ON dept_notifs(uid,id DESC);
+    CREATE TABLE IF NOT EXISTS chat_msgs(id INTEGER PRIMARY KEY AUTOINCREMENT,th TEXT NOT NULL,from_uid TEXT NOT NULL,from_name TEXT NOT NULL DEFAULT '',from_dept TEXT NOT NULL DEFAULT '',body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+    CREATE INDEX IF NOT EXISTS chat_msgs_th ON chat_msgs(th,id);
+    CREATE TABLE IF NOT EXISTS chat_reads(uid TEXT NOT NULL,th TEXT NOT NULL,last_id INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(uid,th));
     CREATE TABLE IF NOT EXISTS my_notes(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT NOT NULL,note TEXT NOT NULL,color TEXT NOT NULL DEFAULT 'yellow',pinned INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
     CREATE INDEX IF NOT EXISTS my_notes_uid ON my_notes(uid,id DESC);
     CREATE TABLE IF NOT EXISTS daily_greet(uid TEXT NOT NULL,day TEXT NOT NULL,PRIMARY KEY(uid,day));
@@ -66,8 +82,7 @@ def dept_init(c):
     _mc={x['name'] for x in c.execute('pragma table_info(dept_meetings)')}
     if 'target' not in _mc:c.execute("ALTER TABLE dept_meetings ADD COLUMN target TEXT NOT NULL DEFAULT ''")
     if 'decided_by' not in _mc:c.execute("ALTER TABLE dept_meetings ADD COLUMN decided_by TEXT NOT NULL DEFAULT ''")
-    if 'from_uid' not in {x['name'] for x in c.execute('pragma table_info(dept_notifs)')}:c.execute("ALTER TABLE dept_notifs ADD COLUMN from_uid TEXT NOT NULL DEFAULT ''")  # v1.5.1: who sent it (for quick reply)
-    defaults=['Quality','Production','Stores','Purchase','Accounts','HR','Design','Safety','Dispatch','Sales','Maintenance','Common']
+    defaults=['Quality','Production','Stores','Purchase','Accounts','HR','Design','Safety','Dispatch','Sales','Maintenance','Projects','Service','Common']
     have={str(json.loads(r['d']).get('Department Name','')).casefold() for r in c.execute("select d from r where m='dept'")}
     for name in defaults:
         if name.casefold() not in have:
@@ -97,9 +112,42 @@ def dept_init(c):
             c.execute('insert into dept_meetings(dept,meeting_type,title,meeting_date,meeting_time,agenda,status,approval_status,created_by,is_demo) values(?,?,?,?,?,?,?,?,?,1)',(dept,'Toolbox' if dept=='Safety' else 'Weekly','Weekly Safety Toolbox Talk' if dept=='Safety' else 'Weekly '+dept+' review',today,'10:00','Review hazards, toolbox topic, actions and attendance.' if dept=='Safety' else 'Review KPIs, open actions, risks and support required.','Scheduled','Not Required','DEMO SAMPLE'))
     c.commit()
 
+def attach_rsvp(c,rows):
+    """v1.6: add the list of invited departments and who accepted to every meeting dict."""
+    if not rows:return rows
+    ids=[r['id'] for r in rows];mp={}
+    for x in c.execute('select mid,dept,status from meeting_rsvp where mid in (%s) order by rowid'%','.join('?'*len(ids)),ids):mp.setdefault(x['mid'],[]).append({'dept':x['dept'],'status':x['status']})
+    for r in rows:
+        L=mp.get(r['id'],[]);r['rsvp']=L;r['invited']=len(L);r['accepted']=sum(1 for x in L if x['status']=='Accepted');r['declined']=sum(1 for x in L if x['status']=='Declined')
+    return rows
 def notify_users(c,uids,title,body='',kind='info',ref=0,skip=''):
     for u in sorted(set(x for x in uids if x and x!=skip)):
-        c.execute('insert into dept_notifs(uid,title,body,kind,ref_id,from_uid) values(?,?,?,?,?,?)',(u,str(title)[:140],str(body)[:400],kind,int(ref or 0),str(skip or '')))
+        c.execute('insert into dept_notifs(uid,title,body,kind,ref_id) values(?,?,?,?,?)',(u,str(title)[:140],str(body)[:400],kind,int(ref or 0)))
+# ---- v1.8.0 internal messaging: company channel, department channels, direct messages (staff only) ----
+CHAT_ROLES=('owner','dept_owner','emp','hr')
+def chat_dm(a,b):return 'dm:'+'|'.join(sorted([str(a).lower(),str(b).lower()]))
+def chat_people(c):
+    L=[dict(uid='owner',name=SL.owner_name() or 'Owner',dept='All',role='owner')]
+    for r in c.execute("select uid,name,dept,role from u where role in ('dept_owner','emp','hr') and coalesce(status,'active')='active' order by dept,name"):L.append(dict(r))
+    return L
+def chat_can(w,th):
+    th=str(th or '')
+    if th=='all':return True
+    if th.startswith('dept:'):
+        d=th[5:]
+        return (d in pdepts()) if w['role']=='owner' else (bool(d) and w.get('dept','').casefold()==d.casefold())
+    if th.startswith('dm:'):
+        a=th[3:].split('|');return len(a)==2 and w['uid'] in a and a[0]<a[1]
+    return False
+def chat_members(c,th,sender):
+    if th=='all':return [x['uid'] for x in chat_people(c)]
+    if th.startswith('dept:'):
+        d=th[5:];return ['owner']+[r['uid'] for r in c.execute("select uid from u where dept=? and coalesce(status,'active')='active'",(d,))]
+    return [x for x in th[3:].split('|')]
+def chat_label(th,w):
+    if th=='all':return 'Whole company'
+    if th.startswith('dept:'):return th[5:]+' team'
+    return 'Direct message'
 def approvers_for(c,target):
     """Who must be told about a request addressed to `target` ('Owner' or a department name)."""
     if target=='Owner':return ['owner']
@@ -138,6 +186,7 @@ def _fb_autorestore():
 _fb_autorestore()
 init();_dc=db();dept_init(_dc);_dc.close();T=set();TX={};UT={};LK={}
 import setup_live as SL;SL.attach(globals());SL.after_init()
+PT.attach(globals());_pc=db();PT.init(_pc);_pc.close()
 def aud(uid,act,m='',rid='',info=''):
     # Audit trail: who did what and when (kept in the database, owner can view it)
     try:
@@ -432,8 +481,9 @@ class H(http.server.BaseHTTPRequestHandler):
     def _get(s):
         u=U.urlparse(s.path);q=U.parse_qs(u.query);p=u.path
         if not p.startswith('/api/'):
+            if p.rstrip('/').lower() in('/portal','/customer','/customer-login','/supplier','/vendor','/customer.htm'):p='/customer.html'
             f=os.path.normpath(W+('/index.html' if p=='/' else U.unquote(p)))
-            if not f.startswith(os.path.normpath(W)+os.sep) or not os.path.isfile(f):return s.out(b'404','text/plain',404)
+            if not f.startswith(os.path.normpath(W)+os.sep) or not os.path.isfile(f):return s.out(NF_PAGE,'text/html; charset=utf-8',404)
             ct={'html':'text/html;charset=utf-8','jpg':'image/jpeg','png':'image/png','svg':'image/svg+xml','json':'application/json','css':'text/css','js':'text/javascript','ico':'image/x-icon','webp':'image/webp','gif':'image/gif','jpeg':'image/jpeg','woff2':'font/woff2','pdf':'application/pdf'}.get(f.rsplit('.',1)[-1],'application/octet-stream')
             return s.out(open(f,'rb').read(),ct)
         if p=='/api/need2fa':
@@ -451,6 +501,9 @@ class H(http.server.BaseHTTPRequestHandler):
                     if v:parts.append('M%d %dh1v1h-1z'%(x,y))
             parts.append('\"/></svg>');return s.out(''.join(parts).encode(),'image/svg+xml;charset=utf-8')
         if not s.ok(q):return s.out({'e':'auth'},code=401)
+        _w0=who(s,q)
+        if _w0['role']=='customer' and not PT.customer_allowed(p):return s.out({'e':'denied'},code=403)
+        if p.startswith(('/api/cp/','/api/cpa/')) and PT.route(s,p,q,b'',_w0,False):return
         c=db()
         w=who(s,q);full=w['role'] in('owner','tv')
         if p=='/api/live':c.close();return SL.live(s,w,q)
@@ -461,6 +514,19 @@ class H(http.server.BaseHTTPRequestHandler):
             dept_init(c);items=[dict(x) for x in c.execute('select * from dept_notifs where uid=? order by id desc limit 40',(w['uid'],))]
             unread=c.execute('select count(*) from dept_notifs where uid=? and is_read=0',(w['uid'],)).fetchone()[0];mx=c.execute('select coalesce(max(id),0) from dept_notifs where uid=?',(w['uid'],)).fetchone()[0]
             c.close();return s.out({'items':items,'unread':unread,'max_id':mx})
+        if p=='/api/dept/file':
+            dept_init(c)
+            try:fid=int(q.get('id',['0'])[0])
+            except ValueError:fid=0
+            fr=c.execute('select * from dept_files where id=?',(fid,)).fetchone()
+            ok=bool(fr) and w['role'] in ('owner','hr','emp','dept_owner') and (w['role']=='owner' or fr['dept']==w.get('dept',''))
+            c.close()
+            if not ok:return s.out({'e':'denied'},code=403)
+            fp=F+'/'+safe_file(fr['stored'])
+            if not os.path.isfile(fp):return s.out({'e':'File missing on server'},code=404)
+            img=fr['name'].lower().endswith(('.jpg','.jpeg','.png','.webp','.gif'))
+            ct={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif'}.get(os.path.splitext(fr['name'].lower())[1],'application/octet-stream')
+            return s.out(open(fp,'rb').read(),ct,x={'Content-Disposition':("inline" if img else "attachment")+"; filename*=UTF-8''"+U.quote(fr['name'])})
         if p=='/api/dept/workspace':
             dept_init(c);depts=pdepts();role=w['role']
             if role=='tv':c.close();return s.out({'e':'denied'},code=403)
@@ -468,27 +534,58 @@ class H(http.server.BaseHTTPRequestHandler):
                 overview=[dept_summary(c,d) for d in depts]
                 own=w.get('dept','HR') if role=='hr' else ''
                 payload={'me':w,'departments':depts,'overview':overview,'can_create_department':role in ('owner','hr'),'owner_view':role=='owner'}
-                payload['requests']=[dict(x) for x in c.execute("select id,dept,target,title,meeting_type,meeting_date,meeting_time,approval_status,created_by from dept_meetings where target!='' and is_demo=0 order by id desc limit 40")]
+                payload['requests']=attach_rsvp(c,[dict(x) for x in c.execute("select id,dept,target,title,meeting_type,meeting_date,meeting_time,approval_status,created_by from dept_meetings where (target!='' or id in (select mid from meeting_rsvp)) and is_demo=0 order by id desc limit 40")])
                 if role=='owner':
                     payload['md']={'work':[dict(x) for x in c.execute('select * from md_work order by (status in (\'Done\',\'Decided\',\'Cancelled\')) asc,id desc limit 300')],'targets':[dict(x) for x in c.execute('select * from md_targets order by id desc limit 100')],'reviews':[dict(x) for x in c.execute('select * from md_reviews order by id desc limit 60')],'reports':[dict(x) for x in c.execute("select id,dept,kind,title,created_by,created_at,status from dept_items where is_demo=0 and kind in ('daily_report','weekly_report','production_log','safety_inspection') order by id desc limit 15")]}
                 if role=='hr':payload['md_work']=[dict(x) for x in c.execute("select * from md_work where kind in ('task','followup','decision') and (dept in (?,'All') or assignee=?) order by (status in ('Done','Decided','Cancelled')) asc,id desc limit 60",(own,w['uid']))]
-                if role=='owner':payload['owner_requests']=[dict(x) for x in c.execute("select * from dept_meetings where target='Owner' and is_demo=0 order by (approval_status='Pending') desc,id desc limit 40")]
+                if role=='owner':payload['owner_requests']=attach_rsvp(c,[dict(x) for x in c.execute("select * from dept_meetings where (target='Owner' or id in (select mid from meeting_rsvp where dept='Owner')) and is_demo=0 order by (approval_status='Pending') desc,id desc limit 40")])
                 if role=='hr':
                     payload['items']=[dict(x) for x in c.execute('select * from dept_items where dept=? order by created_at desc limit 100',(own,))]
                     payload['notes']=[dict(x) for x in c.execute('select * from dept_notes where dept=? order by pinned desc,id desc',(own,))]
-                    payload['meetings']=[dict(x) for x in c.execute('select * from dept_meetings where dept=? or (target=? and is_demo=0) order by meeting_date desc,id desc limit 50',(own,own))]
+                    payload['meetings']=attach_rsvp(c,[dict(x) for x in c.execute('select * from dept_meetings where dept=? or (target=? and is_demo=0) or id in (select mid from meeting_rsvp where dept=?) order by meeting_date desc,id desc limit 50',(own,own,own))])
+                if role=='hr':payload['files']=dept_files_map(c,[x['id'] for x in payload.get('items',[])])
                 c.close();return s.out(payload)
             dept=w.get('dept','')
             if not dept or dept not in depts:c.close();return s.out({'e':'Your login is not assigned to an active department'},code=403)
             items=[dict(x) for x in c.execute('select * from dept_items where dept=? order by is_demo asc,created_at desc,id desc limit 200',(dept,))]
             notes=[dict(x) for x in c.execute('select * from dept_notes where dept=? order by pinned desc,id desc limit 100',(dept,))]
-            meetings=[dict(x) for x in c.execute('select * from dept_meetings where dept=? or (target=? and is_demo=0) order by meeting_date desc,id desc limit 100',(dept,dept))]
+            meetings=attach_rsvp(c,[dict(x) for x in c.execute('select * from dept_meetings where dept=? or (target=? and is_demo=0) or id in (select mid from meeting_rsvp where dept=?) order by meeting_date desc,id desc limit 100',(dept,dept,dept))])
             mdw=[dict(x) for x in c.execute("select * from md_work where (dept in (?,'All') or assignee=?) order by (status in ('Done','Decided','Cancelled')) asc,id desc limit 60",(dept,w['uid']))]
-            payload={'me':w,'department':dept,'departments':depts,'summary':dept_summary(c,dept),'items':items,'notes':notes,'meetings':meetings,'can_approve':role=='dept_owner','can_create_department':False,'md_work':mdw}
+            payload={'me':w,'department':dept,'departments':depts,'summary':dept_summary(c,dept),'items':items,'notes':notes,'meetings':meetings,'can_approve':role=='dept_owner','can_create_department':False,'md_work':mdw,'files':dept_files_map(c,[x['id'] for x in items])}
             c.close();return s.out(payload)
         if p=='/api/dept/overview':
             if w['role'] not in ('owner','hr'):c.close();return s.out({'e':'Owner/HR permission required'},code=403)
             depts=pdepts();out=[dept_summary(c,d) for d in depts];c.close();return s.out({'departments':depts,'overview':out})
+        if p.startswith('/api/chat/'):
+            if w['role'] not in CHAT_ROLES:c.close();return s.out({'e':'Staff login required'},code=403)
+            dept_init(c);me=w['uid']
+            if p=='/api/chat/people':
+                L=[x for x in chat_people(c) if x['uid']!=me];c.close();return s.out(L)
+            if p=='/api/chat/threads':
+                ths=['all']+(['dept:'+d for d in pdepts()] if w['role']=='owner' else (['dept:'+w['dept']] if w.get('dept') else []))
+                for r in c.execute("select distinct th from chat_msgs where th like 'dm:%'"):
+                    if chat_can(w,r['th']):ths.append(r['th'])
+                names={x['uid']:x for x in chat_people(c)};out=[];tot=0
+                for th in ths:
+                    last=c.execute('select id,body,from_name,created_at from chat_msgs where th=? order by id desc limit 1',(th,)).fetchone()
+                    rd=c.execute('select last_id from chat_reads where uid=? and th=?',(me,th)).fetchone();rd=rd['last_id'] if rd else 0
+                    un=c.execute('select count(*) from chat_msgs where th=? and id>? and from_uid<>?',(th,rd,me)).fetchone()[0];tot+=un
+                    t={'th':th,'kind':th.split(':')[0],'label':chat_label(th,w),'unread':un,'last':dict(last) if last else None}
+                    if th.startswith('dm:'):
+                        o=[x for x in th[3:].split('|') if x!=me];o=o[0] if o else me;t['with']=o;t['label']=names.get(o,{}).get('name',o);t['sub']=names.get(o,{}).get('dept','')
+                    out.append(t)
+                c.close();return s.out({'threads':out,'unread':tot})
+            if p=='/api/chat/msgs':
+                th=q.get('th',[''])[0]
+                if not chat_can(w,th):c.close();return s.out({'e':'No access to this conversation'},code=403)
+                try:after=int(q.get('after',['0'])[0])
+                except Exception:after=0
+                if after>0:rows=[dict(x) for x in c.execute('select id,from_uid,from_name,from_dept,body,created_at from chat_msgs where th=? and id>? order by id limit 200',(th,after))]
+                else:rows=[dict(x) for x in c.execute('select id,from_uid,from_name,from_dept,body,created_at from (select * from chat_msgs where th=? order by id desc limit 100) order by id',(th,))]
+                if q.get('open',['0'])[0]=='1' and rows:
+                    c.execute('insert into chat_reads(uid,th,last_id) values(?,?,?) on conflict(uid,th) do update set last_id=max(last_id,excluded.last_id)',(me,th,rows[-1]['id']));c.commit()
+                c.close();return s.out({'msgs':rows})
+            c.close();return s.out({'e':'Unknown chat request'},code=404)
         if p=='/api/dept/users':
             if w['role'] not in ('owner','hr'):c.close();return s.out({'e':'Owner/HR permission required'},code=403)
             rows=[dict(x) for x in c.execute("select uid,name,dept,role,coalesce(status,'active') as status from u where role in ('dept_owner','emp','hr') order by dept,role,uid")];c.close();return s.out(rows)
@@ -511,7 +608,7 @@ class H(http.server.BaseHTTPRequestHandler):
             c.close();return s.out({'first':first,'day':day})
         if p=='/api/me':c.close();return s.out(w)
         if p=='/api/users' and w['role'] in('owner','hr'):
-            L=[dict(r) for r in c.execute('select uid,name,dept,role from u order by dept,uid')];c.close();return s.out(L)
+            L=[dict(r) for r in c.execute("select uid,name,dept,role from u where role!='customer' order by dept,uid")];c.close();return s.out(L)
         if p=='/api/all':
             if w['role']=='tv':c.close();return s.out({'e':'TV accounts can only view the TV display'},code=403)
             o={};fl={};ids=set()
@@ -544,9 +641,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 d=json.loads(r['d'])
                 if r['m']=='cust':d={k:v for k,v in d.items() if k in('Rating','Type','Status','Date','Department')}
                 o.setdefault(r['m'],[]).append(dict(d,id=r['id'],_t=r['t']))
-            try:mt=json.loads(gs(c,'tv_maint') or '{}')
-            except Exception:mt={}
-            c.close();return s.out({'d':o,'f':{},'maint':{'on':bool(mt.get('on')),'msg':str(mt.get('msg',''))[:300]}})
+            c.close();return s.out({'d':o,'f':{}})
         if p=='/api/audit' and w['role']=='owner':
             L=[dict(r) for r in c.execute('select ts,uid,act,m,rid,info from a order by id desc limit 1000')];c.close();return s.out(L)
         if w['role']!='owner' and not(w['role']=='tv' and p=='/api/slides'):c.close();return s.out({'e':'denied'},code=403)
@@ -630,6 +725,11 @@ class H(http.server.BaseHTTPRequestHandler):
             return s.out({'e':1},code=401)
         if not s.ok(q):c.close();return s.out({'e':'auth'},code=401)
         w=who(s,q);rl=w['role']
+        if rl=='customer' and not PT.customer_allowed(p):c.close();return s.out({'e':'denied'},code=403)
+        if p.startswith(('/api/cp/','/api/cpa/')):
+            c.close()
+            if PT.route(s,p,q,b,w,True):return
+            return s.out({'e':'Not found'},code=404)
         if p=='/api/onboarding':c.close();return SL.onboarding_post(s,w,b)
         if p=='/api/my/greet/done':
             if rl=='tv':c.close();return s.out({'e':'denied'},code=403)
@@ -655,6 +755,55 @@ class H(http.server.BaseHTTPRequestHandler):
             if c.execute('select count(*) from my_notes where uid=?',(uid,)).fetchone()[0]>=200:c.close();return s.out({'e':'Personal pad is full (200 notes). Delete old notes first.'},code=400)
             cur=c.execute('insert into my_notes(uid,note,color,pinned) values(?,?,?,?)',(uid,note,color,1 if j.get('pinned') else 0));c.commit();nid=cur.lastrowid;c.close()
             return s.out({'ok':1,'id':nid})
+        if p.startswith('/api/chat/'):
+            if w['role'] not in CHAT_ROLES:c.close();return s.out({'e':'Staff login required'},code=403)
+            try:j=json.loads(b or b'{}')
+            except Exception:c.close();return s.out({'e':'Invalid JSON'},code=400)
+            dept_init(c);me=w['uid']
+            if p=='/api/chat/send':
+                th=str(j.get('th','')).strip();body=str(j.get('body','')).strip()
+                if not body or len(body)>1000:c.close();return s.out({'e':'Message must be 1-1000 characters'},code=400)
+                if not chat_can(w,th):c.close();return s.out({'e':'No access to this conversation'},code=403)
+                if th.startswith('dm:'):
+                    o=[x for x in th[3:].split('|') if x!=me]
+                    if not o or o[0] not in [x['uid'] for x in chat_people(c)]:c.close();return s.out({'e':'Person not found'},code=404)
+                if c.execute("select count(*) from chat_msgs where from_uid=? and created_at>datetime('now','-10 seconds')",(me,)).fetchone()[0]>=15:c.close();return s.out({'e':'Too many messages. Wait a few seconds.'},code=429)
+                cur=c.execute('insert into chat_msgs(th,from_uid,from_name,from_dept,body) values(?,?,?,?,?)',(th,me,w.get('name',me),w.get('dept',''),body));mid=cur.lastrowid
+                c.execute('insert into chat_reads(uid,th,last_id) values(?,?,?) on conflict(uid,th) do update set last_id=max(last_id,excluded.last_id)',(me,th,mid))
+                lab=w.get('name',me)+('' if th.startswith('dm:') else ' · '+chat_label(th,w))
+                notify_users(c,chat_members(c,th,me),'Message from '+lab,body[:200],'chat',mid,skip=me)
+                c.commit();c.close();return s.out({'ok':1,'id':mid})
+            if p=='/api/chat/read':
+                th=str(j.get('th','')).strip()
+                if not chat_can(w,th):c.close();return s.out({'e':'No access to this conversation'},code=403)
+                m=c.execute('select coalesce(max(id),0) from chat_msgs where th=?',(th,)).fetchone()[0]
+                c.execute('insert into chat_reads(uid,th,last_id) values(?,?,?) on conflict(uid,th) do update set last_id=max(last_id,excluded.last_id)',(me,th,m));c.commit();c.close();return s.out({'ok':1})
+            c.close();return s.out({'e':'Unknown chat request'},code=404)
+        if p in('/api/dept/file','/api/dept/file/delete'):
+            role=w['role'];uid=w['uid'];dept=w.get('dept','')
+            if role not in ('emp','dept_owner','hr'):c.close();return s.out({'e':'Department login required'},code=403)
+            dept_init(c)
+            if p=='/api/dept/file/delete':
+                try:fid=int(json.loads(b or b'{}').get('id',0))
+                except Exception:c.close();return s.out({'e':'Invalid request'},code=400)
+                fr=c.execute('select * from dept_files where id=?',(fid,)).fetchone()
+                if not fr or fr['dept']!=dept or (role=='emp' and fr['created_by']!=uid):c.close();return s.out({'e':'File not found or not allowed'},code=403)
+                c.execute('delete from dept_files where id=?',(fid,));c.commit();c.close()
+                try:os.remove(F+'/'+safe_file(fr['stored']))
+                except OSError:pass
+                aud(uid,'department file delete','dept_files',fid,fr['name']);return s.out({'ok':1})
+            try:iid=int(q.get('item',['0'])[0])
+            except ValueError:iid=0
+            row=c.execute('select dept from dept_items where id=?',(iid,)).fetchone()
+            if not row or row['dept']!=dept:c.close();return s.out({'e':'Work item not found in your department'},code=404)
+            nm=safe_file(q.get('n',['file'])[0]).strip()[:120] or 'file'
+            if nm.lower().endswith(DEPT_FILE_BAD):c.close();return s.out({'e':'This file type is not allowed'},code=400)
+            if not b or len(b)>25*1024*1024:c.close();return s.out({'e':'File must be between 1 byte and 25 MB'},code=413)
+            if c.execute('select count(*) from dept_files where item_id=?',(iid,)).fetchone()[0]>=20:c.close();return s.out({'e':'Maximum 20 files per work item'},code=400)
+            sn='dept_'+secrets.token_hex(8)+'_'+re.sub(r'[^A-Za-z0-9._-]','_',nm)
+            open(F+'/'+sn,'wb').write(b)
+            cur=c.execute('insert into dept_files(item_id,dept,name,stored,mime,size,created_by) values(?,?,?,?,?,?,?)',(iid,dept,nm,sn,str(q.get('t',[''])[0])[:60],len(b),uid))
+            c.commit();c.close();aud(uid,'department file upload','dept_files',cur.lastrowid,nm);return s.out({'ok':1,'id':cur.lastrowid})
         if p.startswith('/api/dept/'):
             try:j=json.loads(b or b'{}')
             except Exception:c.close();return s.out({'e':'Invalid JSON'},code=400)
@@ -726,23 +875,28 @@ class H(http.server.BaseHTTPRequestHandler):
                     c.close();return s.out({'e':'Enter meeting title and valid meeting type'},code=400)
                 try:time.strptime(date,'%Y-%m-%d')
                 except ValueError:c.close();return s.out({'e':'Meeting date must be YYYY-MM-DD'},code=400)
-                target=str(j.get('target','')).strip()
+                tl=j.get('targets');tl=[str(x).strip() for x in tl] if isinstance(tl,list) else []
+                if not tl and str(j.get('target','')).strip():tl=[str(j.get('target')).strip()]
+                tl=list(dict.fromkeys(x for x in tl if x))[:30]
                 if role=='owner':
                     origin='Owner'
-                    if not target or target=='Owner' or target not in pdepts():c.close();return s.out({'e':'Choose the department you want to call'},code=400)
+                    if not tl or any(x=='Owner' or x not in pdepts() for x in tl):c.close();return s.out({'e':'Choose the department(s) you want to call'},code=400)
                 else:
                     origin=dept
                     if not dept or dept not in pdepts():c.close();return s.out({'e':'No active department assigned'},code=403)
-                    if target==dept:target=''
-                    if target and target!='Owner' and target not in pdepts():c.close();return s.out({'e':'Unknown target department'},code=400)
-                approval='Pending' if (target or j.get('requires_approval')) else 'Not Required'
+                    tl=[x for x in tl if x!=dept]
+                    if any(x!='Owner' and x not in pdepts() for x in tl):c.close();return s.out({'e':'Unknown target department'},code=400)
+                target=tl[0] if len(tl)==1 else ('Multiple' if tl else '')
+                approval='Pending' if (len(tl)==1 or (not tl and j.get('requires_approval'))) else 'Not Required'
                 cur=c.execute('insert into dept_meetings(dept,meeting_type,title,meeting_date,meeting_time,agenda,attendees,status,approval_status,created_by,target) values(?,?,?,?,?,?,?,?,?,?,?)',(origin,mt,title,date,str(j.get('time','10:00'))[:5],str(j.get('agenda',''))[:2000],str(j.get('attendees',''))[:500],'Scheduled',approval,uid,target))
                 mid=cur.lastrowid
-                if approval=='Pending':
-                    who_to=target if target else dept
-                    label=('Meeting request to Owner' if target=='Owner' else 'Meeting request')
-                    notify_users(c,approvers_for(c,who_to),label+': '+title,origin+' · '+date+' '+str(j.get('time','10:00'))[:5]+' · from '+(w.get('name') or uid),'meeting_request',mid,skip=uid)
-                c.commit();c.close();aud(uid,'department meeting create','dept_meetings',mid,title+(' -> '+target if target else ''));return s.out({'ok':1,'id':mid})
+                for x in tl:c.execute('insert or ignore into meeting_rsvp(mid,dept) values(?,?)',(mid,x))
+                if tl:
+                    label='Meeting invitation' if len(tl)>1 else ('Meeting request to Owner' if tl==['Owner'] else 'Meeting request')
+                    for x in tl:notify_users(c,approvers_for(c,x),label+': '+title,origin+' · '+date+' '+str(j.get('time','10:00'))[:5]+' · from '+(w.get('name') or uid),'meeting_request',mid,skip=uid)
+                elif approval=='Pending':
+                    notify_users(c,approvers_for(c,dept),'Meeting request: '+title,origin+' · '+date+' '+str(j.get('time','10:00'))[:5]+' · from '+(w.get('name') or uid),'meeting_request',mid,skip=uid)
+                c.commit();c.close();aud(uid,'department meeting create','dept_meetings',mid,title+(' -> '+', '.join(tl) if tl else ''));return s.out({'ok':1,'id':mid})
             if p=='/api/dept/meeting/approve':
                 if role not in ('dept_owner','owner'):c.close();return s.out({'e':'Only the receiving department owner (or the Owner for Owner requests) can approve'},code=403)
                 mid=int(j.get('id',0));decision=j.get('decision')
@@ -752,29 +906,23 @@ class H(http.server.BaseHTTPRequestHandler):
                 recv=row['target'] if row['target'] else row['dept']
                 if (role=='owner' and recv!='Owner') or (role=='dept_owner' and recv!=dept):c.close();return s.out({'e':'This request is not addressed to you'},code=403)
                 c.execute('update dept_meetings set approval_status=?,decided_by=? where id=?',(decision,uid,mid))
+                c.execute('update meeting_rsvp set status=?,decided_by=?,at=? where mid=? and dept=?',('Accepted' if decision=='Approved' else 'Declined',uid,time.strftime('%Y-%m-%d %H:%M'),mid,recv))
                 notify_users(c,[row['created_by']],'Meeting '+decision.lower()+': '+row['title'],('Owner' if role=='owner' else dept)+' decided · '+row['meeting_date']+' '+row['meeting_time'],'meeting_result',mid)
                 c.commit();c.close();aud(uid,'meeting '+decision.lower(),'dept_meetings',mid);return s.out({'ok':1})
-            if p=='/api/dept/notifs/delete':   # v1.5.1: dismiss one notification, or clear all read ones (all=1 -> clear everything)
-                if role=='tv':c.close();return s.out({'e':'denied'},code=403)
-                try:nid=int(j.get('id',0) or 0)
-                except Exception:nid=0
-                if nid:c.execute('delete from dept_notifs where id=? and uid=?',(nid,uid))
-                elif j.get('all'):c.execute('delete from dept_notifs where uid=?',(uid,))
-                else:c.execute('delete from dept_notifs where uid=? and is_read=1',(uid,))
-                c.commit();c.close();return s.out({'ok':1})
-            if p=='/api/dept/notifs/reply':    # v1.5.1: short reply to the person who sent the notification
-                if role=='tv':c.close();return s.out({'e':'denied'},code=403)
-                try:nid=int(j.get('id',0) or 0)
-                except Exception:nid=0
-                txt=str(j.get('text','')).strip()[:300]
-                if not txt:c.close();return s.out({'e':'Write a short reply first'},code=400)
-                n=c.execute('select * from dept_notifs where id=? and uid=?',(nid,uid)).fetchone()
-                if not n:c.close();return s.out({'e':'Notification not found'},code=404)
-                to=n['from_uid'] if 'from_uid' in n.keys() else ''
-                if not to or to==uid or not c.execute('select 1 from u where uid=?',(to,)).fetchone() and to!='owner':c.close();return s.out({'e':'This is an automatic message - there is nobody to reply to'},code=400)
-                notify_users(c,[to],'Reply from '+(w.get('name') or uid)+': '+str(n['title'])[:60],txt,'reply',nid,skip=uid)
-                c.execute('update dept_notifs set is_read=1 where id=? and uid=?',(nid,uid))
-                c.commit();c.close();aud(uid,'notification reply','dept_notifs',nid);return s.out({'ok':1})
+            if p=='/api/dept/meeting/rsvp':
+                if role not in ('dept_owner','owner','hr'):c.close();return s.out({'e':'Only the invited department owner (or the Owner) can answer a meeting invitation'},code=403)
+                mid=int(j.get('id',0));dec=j.get('decision')
+                if dec not in ('Accepted','Declined'):c.close();return s.out({'e':'Choose Accept or Decline'},code=400)
+                row=c.execute('select * from dept_meetings where id=?',(mid,)).fetchone()
+                me_d='Owner' if role=='owner' else dept
+                rv=c.execute('select * from meeting_rsvp where mid=? and dept=?',(mid,me_d)).fetchone()
+                if not row or row['is_demo'] or not rv or row['created_by']==uid:c.close();return s.out({'e':'No invitation for your department on this meeting'},code=404)
+                if role=='hr' and c.execute("select 1 from u where role='dept_owner' and dept=?",(me_d,)).fetchone():c.close();return s.out({'e':'Your department owner answers meeting invitations'},code=403)
+                c.execute('update meeting_rsvp set status=?,decided_by=?,at=? where mid=? and dept=?',(dec,uid,time.strftime('%Y-%m-%d %H:%M'),mid,me_d))
+                if c.execute('select count(*) from meeting_rsvp where mid=?',(mid,)).fetchone()[0]==1:c.execute('update dept_meetings set approval_status=?,decided_by=? where id=?',('Approved' if dec=='Accepted' else 'Rejected',uid,mid))
+                tot=c.execute('select count(*) n,sum(status=\'Accepted\') a from meeting_rsvp where mid=?',(mid,)).fetchone()
+                notify_users(c,[row['created_by']],'Meeting '+dec.lower()+' by '+me_d+': '+row['title'],str(tot['a'] or 0)+' of '+str(tot['n'])+' accepted · '+row['meeting_date']+' '+row['meeting_time'],'meeting_result',mid)
+                c.commit();c.close();aud(uid,'meeting rsvp '+dec.lower(),'dept_meetings',mid,me_d);return s.out({'ok':1})
             if p=='/api/dept/notifs/read':
                 if role=='tv':c.close();return s.out({'e':'denied'},code=403)
                 nid=int(j.get('id',0) or 0)
@@ -1066,8 +1214,6 @@ class H(http.server.BaseHTTPRequestHandler):
             c.execute('insert into f(r,n,s) values(?,?,?)',(q['r'][0],q['n'][0],sn));c.commit();c.close();return s.out({})
         if p=='/api/slides':
             json.loads(b);ss(c,'slides',b.decode());c.close();return s.out({})
-        if p=='/api/tv/maint':   # v1.5.1: owner switches the TV display into maintenance mode
-            j=json.loads(b);ss(c,'tv_maint',json.dumps({'on':bool(j.get('on')),'msg':str(j.get('msg',''))[:300]}));c.close();aud('owner','tv maintenance '+('on' if j.get('on') else 'off'));return s.out({'ok':1})
         if p=='/api/pw':
             j=json.loads(b)
             if not pw_check(gs(c,'pw'),j.get('o','')) or len(j.get('p',''))<6:c.close();return s.out({'e':1},code=400)
@@ -1111,7 +1257,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 z.extractall(tmp);t2=sqlite3.connect(tmp+'/qms.db');t2.execute('select count(*) from r');t2.execute('select count(*) from s');t2.close()
             except Exception:
                 shutil.rmtree(tmp,ignore_errors=True);return s.out({'e':'Invalid backup file - nothing was changed'},code=400)
-            mk();shutil.rmtree(D);shutil.move(tmp,D);os.makedirs(F,exist_ok=True);os.makedirs(PH,exist_ok=True);init();SL.after_init();T.clear();UT.clear();aud('owner','restore backup');return s.out({})
+            mk();shutil.rmtree(D);shutil.move(tmp,D);os.makedirs(F,exist_ok=True);os.makedirs(PH,exist_ok=True);init();SL.after_init();_pc=db();PT.init(_pc);_pc.close();T.clear();UT.clear();aud('owner','restore backup');return s.out({})
 class S(socketserver.ThreadingMixIn,http.server.HTTPServer):daemon_threads=True
 if __name__=='__main__':
     mk();threading.Thread(target=loop,daemon=True).start();threading.Thread(target=mailloop,daemon=True).start()

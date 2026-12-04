@@ -1,0 +1,20 @@
+SKYLINE ERP v1.3.0 — HYBRID DEPLOYMENT ADD-ON VALIDATION
+Date: 2026-11-15
+
+PASS
+- Python compilation: server.py, server_production.py, erp_core.py, backup_daily.py
+- JavaScript syntax: web/offline.js and web/sw.js
+- Fresh-database API regression: tests/v13_api_test.py — 58/58 passed
+- HTTP concurrency smoke test: 100 requests, 25 concurrent workers — all 200 responses
+- ZIP/package source integrity checked after packaging
+
+NOT VERIFIED / NOT INCLUDED AS A CLAIM
+- Native Windows EXE was not built: this build environment is Linux. Use BUILD_WINDOWS_APP.bat on Windows.
+- Browser UI suite could not run because Playwright's Chromium browser is not installed in this environment.
+- No 10+ physical laptop / 10+ TV acceptance test or sustained load test.
+- No live cloud deployment / VPN setup / cloud-provider account configuration.
+- No bidirectional local-server <-> cloud-server database synchronization. Offsite cloud-folder ZIP backup is supported, but it is not live sync.
+- No independent penetration test.
+
+SAFE PRODUCTION TOPOLOGY
+One local server is the single source of truth; laptops and TV browsers connect over trusted LAN/VPN; complete ZIP backups are copied to an offsite synced folder/NAS/USB. Browser offline caching and queued writes are per device and do not replace the central server.

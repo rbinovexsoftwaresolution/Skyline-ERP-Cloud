@@ -1,0 +1,8 @@
+v1.4.0
+- First-run Owner sign-up (web/setup.html) protected by a one-time preloaded SETUP KEY (setup_key.txt). No factory password any more; old admin123 installs are migrated (records kept, sign-up re-opens).
+- Welcome chime + spoken greeting + confetti after sign-up (synthesised in the browser, mute button).
+- Guided onboarding wizard (departments, first team login, backup) + Getting-started checklist on the owner dashboard (auto-ticks).
+- Realtime dashboard (live.js, Server-Sent Events): KPIs, per-department tiles, online users, latest work, system activity - pushed instantly after any save; auto polling fallback.
+- Owner name/title/company saved to config.json; greeting prefix (Mr/Ms/Dr/none).
+- New: RESET_OWNER_ACCESS (re-open sign-up with a new key). Removed: RESET_TO_admin123.
+- New server module setup_live.py (also added to the EXE build).

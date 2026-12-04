@@ -1,0 +1,10 @@
+v1.5.0 - FREE CLOUD MODE (nothing removed; same screens and animations)
+- SKYLINE_CLOUD=1: runs on Render's free web service. No PC, tunnel or card needed. See CLOUD_DEPLOY_GUIDE.md.
+- Write-through to Firebase: every change is copied 4-30 s after it is saved, and once more on shutdown.
+- Strict start-up: restores the newest copy; refuses to start if it cannot read it or if Firebase settings are missing.
+- Safe copy format: two alternating slots, 500 KB pieces compressed separately, only changed pieces sent (fewer Firestore writes), writer id + counter (a stale second instance stops instead of overwriting).
+- Brevo HTTPS e-mail (Render free blocks SMTP). Existing SMTP settings still work elsewhere.
+- Optional daily backup file to a private GitHub repo.
+- Real client IP behind the host proxy (login lock per person). HSTS header. /api/quit disabled in cloud mode.
+- New files: cloud.py, render.yaml, .gitignore, requirements.txt, CLOUD_DEPLOY_GUIDE.md, tests/cloud_fake.py, tests/cloud_test.py.
+- Removed from the package: the preloaded setup key and the sample database (Render generates a private setup key).

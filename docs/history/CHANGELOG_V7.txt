@@ -1,0 +1,18 @@
+SKYLINE ERP V7
+==============
+- Preserved the supplied V6 user interface, styling, core module definitions, server API,
+  QMS workflows, employee dashboard, TV presentation and offline-first layer.
+- Added four operational record registers: Purchase Requisition (PRQ), Goods Receipt (GRN),
+  Material Issue / Return (MIV), and Fixed Asset Register (AST).
+- Added department menu visibility for purchase, stores, production, quality, accounts,
+  and dispatch roles where the new registers are relevant.
+- Added a LOCAL/shared-server Windows desktop launcher. LOCAL starts a local server on this
+  PC; a URL in Windows_Client/url.txt uses the shared LAN or HTTPS cloud server.
+- Added TV kiosk LOCAL/shared-server support and a PyInstaller onedir Windows build script.
+- Bumped the service-worker shell cache to V7 and server ping version to 7.
+- Refreshed the standalone demo HTML from the same UI source; it uses browser local storage.
+
+Scope note: PRQ/GRN/MIV/AST are operational record registers using existing generic record
+storage. They do not yet post automatically to a stock ledger or double-entry accounts.
+GST filing, e-invoice provider integration, bank reconciliation, payroll statutory filing,
+MRP calculations and full financial posting remain separate implementation work.

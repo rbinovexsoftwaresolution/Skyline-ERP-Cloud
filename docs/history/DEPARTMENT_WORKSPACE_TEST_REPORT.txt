@@ -1,0 +1,42 @@
+SKYLINE ERP v1.2 ADDITIVE DEPARTMENT WORKSPACE — TEST REPORT
+
+Backend / permissions
+- Owner login and overview-only response: PASS
+- Owner department creation: PASS
+- HR department creation: PASS
+- Department Owner role creation and login: PASS
+- Employee login receives only assigned department data: PASS
+- Employee cannot create departments: PASS (403)
+- Employee cannot approve: PASS (403)
+- Owner cannot approve department requests: PASS (403)
+- Department Owner can approve own department's pending item: PASS
+- Department Owner self-approval blocked: PASS (403)
+- Department sticky note create: PASS
+- Department meeting create: PASS
+- Workspace HTML served by server: PASS
+- Default departments include 12 operational departments: PASS
+- New department gets clearly labelled demo records: PASS (tested by API)
+
+Existing regression suites (fresh isolated server/database per suite)
+- API regression: 67 / 67 PASS
+- Module CRUD smoke: 196 / 196 PASS across 39 modules
+- V7 compatibility: 20 / 20 PASS
+- V8 compatibility: 20 / 20 PASS
+- Finance & Operations unit tests: 12 / 12 PASS
+- Finance & Operations HTTP integration: 25 / 25 PASS
+- Public feedback / QR checks: 11 / 11 PASS
+- Python compile: PASS
+- JavaScript syntax check for department workspace: PASS
+
+Browser test note
+- A full browser navigation test was attempted but the managed Chromium environment blocked localhost navigation with ERR_BLOCKED_BY_ADMINISTRATOR. It is not reported as passed. API and HTML serving were tested independently. Physical Windows, TV, mobile and real kiosk/sleep/audio acceptance tests remain outstanding.
+
+Limitations
+- The 30-second standby screen runs only while the browser page remains open and active. A closed app or sleeping OS cannot execute webpage animation/audio. Wake Lock is best-effort and browser/secure-context dependent.
+- Demo records are sample placeholders, visibly marked DEMO; do not treat them as live operations.
+- Safety checklist is a starter template. Site-specific risk assessment and local compliance review remain necessary.
+- No independent penetration test, load/concurrency test, Windows EXE test, live HTTPS/domain deployment, physical device test, or offsite restore drill was performed.
+- Hardened production server startup and `/api/dept/workspace` after owner password change: PASS.
+- Standby UI source includes 30-second inactivity timer, explicit sound-unlock control and best-effort Wake Lock; actual audio/sleep behavior was not device-tested.
+- Dedicated Department Workspace integration suite: 27 / 27 PASS, including Owner/HR creation, Department Owner and Employee roles, employee department isolation, approval/self-approval guards, sticky notes, weekly meetings, demo sample seeding and static workspace delivery.
+- Department Owner login is automatically linked to the department head field; user creation in an unknown/inactive department is rejected: PASS.

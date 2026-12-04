@@ -1,0 +1,27 @@
+Skyline ERP v1.6.0 - Customer Portal, meeting RSVP count, notice board
+=======================================================================
+NEW  Customer Portal  (open  /portal  on your Render address)
+  - Owner creates a customer login (ID + password) in  Customer Portal > New customer login.
+  - Customer dashboard: active orders with 9-stage progress, drawings waiting for approval,
+    outstanding amount, open requests, latest updates, Skyline contact, feedback.
+  - Orders (timeline), Documents (drawings, test reports, certificates, manuals; customer can
+    Approve / Request changes on drawings), Invoices & balance, Support (enquiry / quotation,
+    service, complaint, warranty with a message thread), Profile + change password.
+  - Staff side (Customer Portal in the menu): Owner = everything; Sales = orders, documents, invoices;
+    Accounts = invoices; Production / Dispatch / Quality / Design / Projects = update order progress;
+    Service / Quality / Sales = answer customer requests. Order value is hidden from other departments.
+  - Customers can only ever read their own rows (checked on the server). A customer login cannot open
+    any staff page or API.  Data is in the same database, so Firebase backup already covers it.
+NEW  Meetings: invite several departments at once. Each invited Department Owner presses Accept / Decline.
+     Everyone sees a simple count, e.g. "3 of 5 accepted" (tap it to see which departments).
+NEW  Notice Board: department sticky notes are now one realistic board at the top of every department
+     dashboard (pinned notes first). Personal pad is kept separate below.
+NEW  Departments: Projects (site installation) and Service (after-sales / AMC) added; new work options in
+     Safety, HR, Quality (incoming, final PDI, customer complaint), Production (rework), Stores (GRN),
+     Purchase (vendor evaluation), Accounts (payment follow-up), Design (customer drawing approval),
+     Dispatch (challan / e-way bill), Sales (quotation, PO review).
+FIX  Text sizes: nothing below 11 px in the new screens; long names wrap instead of overflowing.
+FILES  QMS_Project/portal.py, web/customer.html, web/v16.js (new); server_production.py, server.py,
+       web/department_workspace.html, web/index.html, web/live.js, web/sw.js, setup_live.py (small edits).
+TESTS  tests/v16_portal_test.py (94 checks) all pass on server_production.py and server.py.
+UPGRADE  Push to GitHub -> Render redeploys by itself. Existing data stays. New tables are created on start.

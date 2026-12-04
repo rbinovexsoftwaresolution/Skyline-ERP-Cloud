@@ -1,5 +1,5 @@
 /* Skyline ERP v1.3.0 service worker - keeps the app files available with no internet. Never touches /api/. */
-const V='skyline-shell-v1.5.1',SHELL=['/','/index.html','/setup.html','/live.js','/live.css','/department_workspace.html','/legacy.html','/feedback.html','/config.json','/offline.js','/manifest.json','/icon-192.png','/icon-512.png'];
+const V='skyline-shell-v1.9.0',SHELL=['/','/index.html','/setup.html','/live.js','/live.css','/department_workspace.html','/customer.html','/v16.js','/ios_notify.js','/dept_dash.js','/chat.js','/legacy.html','/feedback.html','/config.json','/offline.js','/manifest.json','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>0)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

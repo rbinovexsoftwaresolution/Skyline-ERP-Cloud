@@ -1,0 +1,32 @@
+SKYLINE ERP v1.3.0 — WINDOWS EXE PACKAGING FIXES
+================================================
+
+Changes in this corrected package:
+1. Fixed frozen-app runtime path handling. Writable data and backups are stored beside
+   SkylineERP.exe. Web and vendor resources resolve from the app folder, with a
+   PyInstaller _MEIPASS fallback.
+2. Reworked BUILD_WINDOWS_APP.bat to validate required source files and SQLite integrity,
+   build an onedir EXE, and copy web/, vendor/, data/ and backups/ beside the EXE.
+3. Preserved existing qms.db, uploaded files/photos and backup files in the build output
+   by copying the complete source data/ and backups/ folders.
+4. Improved local/LAN launchers with quoted paths and clearer error messages.
+5. Updated the deployment guide and start-here instructions.
+
+Checks completed in this environment:
+- Source ZIP integrity: PASS
+- Python syntax compilation: PASS (28 source files)
+- SQLite PRAGMA integrity_check on QMS_Project/data/qms.db: PASS
+- Required web and vendor build inputs: PRESENT
+
+Not certified here:
+- Native Windows EXE build/run, because this environment is not Windows.
+- Windows Defender/third-party antivirus behavior, firewall prompts, and real LAN tests.
+- Multi-PC load/performance. Complete these tests on a Windows 10/11 PC before rollout.
+
+Important:
+- Stop all running Skyline ERP server instances before building so qms.db is not changing.
+- Use 64-bit Python 3.11 or 3.12 on Windows.
+- Change the factory owner password admin123 before production use. The production EXE
+  intentionally refuses to start with that factory password.
+- Copy the entire dist\SkylineERP folder to C:\SkylineERP. Never copy only the EXE.
+- Keep the folder writable; do not install under Program Files.

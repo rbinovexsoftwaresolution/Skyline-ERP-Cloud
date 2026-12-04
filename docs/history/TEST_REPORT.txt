@@ -1,0 +1,29 @@
+SKYLINE ERP V5 - TEST REPORT  (run in this environment, Python 3.12 + headless Chromium)
+
+1. API / permission / data tests (tests/apitest.py)  : 67 of 67 PASSED
+   - login, wrong password, bad JSON, unknown URL, lock-out after repeated failures
+   - owner / employee / HR / TV permission matrix (view, edit, delete, files, photos, users)
+   - TV: /api/all blocked, /api/tv works, no employee/payroll data, feedback anonymised
+   - file upload/download permissions, photo permissions
+   - path-traversal attempts blocked, security header present
+   - audit trail content + only owner can read it
+   - password change, backup content (no temp file, includes files+photos)
+   - invalid restore rejected without data loss, valid restore brings deleted record back,
+     old sessions invalid after restore, users intact, delete user, logout
+2. Browser UI tests (tests/uitest.py)                : 16 of 16 PASSED
+   - owner login; all 45 pages open with no JavaScript error
+   - CAPA new fields saved through the real form; Document Control new fields visible
+   - Audit Trail page + search; invalid restore shows a proper error
+   - employee login/dashboard, employee has no Audit/Backup/Security menu
+   - TV account receives data and TV slideshow starts; lock-out message
+3. Demo HTML opened as file:// (tests/demotest.py)    : 45 of 45 pages OK, no JS errors
+4. Python compile + JavaScript syntax check          : PASS
+
+NOT tested here (please check on your own PCs before real use)
+ - Windows .bat files, BUILD_EXE.bat (PyInstaller), real phones / smart TVs on your LAN
+ - Email sending (needs your SMTP details), the internet speed indicator behind your firewall
+ - Large real data volumes. No independent penetration test was done.
+
+STILL RECOMMENDED
+ - Change the owner password admin123 at first login (Security menu).
+ - Keep an external copy of the backups folder (USB / NAS). LAN is plain HTTP - do not expose port 8765.

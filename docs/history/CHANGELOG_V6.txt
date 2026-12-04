@@ -1,0 +1,7 @@
+V6
++ web/offline.js  : offline-first layer (cache, write queue, offline sign-in, TV auto sign-in, sync badge)
++ web/sw.js, manifest.json, icons : installable app, works with no internet
++ server.py : /api/ping, _cid duplicate-safe save/delete, --proxy (real client IP behind Caddy), --nobrowser
++ backup_daily.py, SETUP_SERVER.bat, deploy/ (Google Cloud + Caddy HTTPS + DuckDNS), Windows_Client/
++ tests/offlinetest.py (25 checks)
+Unchanged: all V5 features, permissions, audit trail.

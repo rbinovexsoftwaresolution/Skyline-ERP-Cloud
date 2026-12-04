@@ -145,7 +145,7 @@ def _restore_cfg():
 
 # ------------------------------------------------------------------ presence + change signal
 def seen(w):
-    if not w or w.get('role') == 'tv':
+    if not w or w.get('role') in ('tv', 'customer'):
         return
     PRES[w['uid']] = {'uid': w['uid'], 'name': w.get('name') or w['uid'], 'dept': w.get('dept', ''),
                       'role': w['role'], 't': time.time()}

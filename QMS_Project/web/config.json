@@ -1,7 +1,7 @@
 {
  "company": "SKYLINE PROJECT & ENGINEERS",
  "owner": "BB Dahake",
- "ownerTitle": "Founder & Director",
+ "ownerTitle": "Owner",
  "logo": "logo.png",
  "slideSeconds": 9,
  "motto": [
@@ -12,5 +12,6 @@
   "On-time delivery, every project",
   "Engineering excellence, built to last",
   "Fabrication · Acoustic Canopies · Industrial Projects"
- ]
+ ],
+ "ownerPrefix": ""
 }

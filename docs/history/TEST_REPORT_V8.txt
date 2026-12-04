@@ -1,0 +1,41 @@
+SKYLINE ERP V8 - VALIDATION REPORT
+=================================
+Environment: Linux container, Python 3.13, Node.js 22.
+
+PASSED
+------
+1. Python compilation: server.py and all tests/*.py.
+2. JavaScript syntax: main ERP, standalone demo, and public feedback page.
+3. HTML parsing: main ERP, standalone demo, public feedback page.
+4. Every module owner-level CRUD smoke test: tests/module_smoketest.py, 196/196 PASS
+   across all 39 module keys (create, read back, update, verify, and delete).
+5. Existing API / permissions / backup / restore suite: tests/apitest.py, 67/67 PASS.
+6. V8 smoke suite: tests/v8test.py, 20/20 PASS (version ping, PRQ/GRN/MIV/AST,
+   demo, service-worker cache and hybrid launcher).
+7. Customer QR feedback suite: tests/feedbacktest.py, 11/11 PASS (department setup,
+   public department list, SVG QR generation, payload validation, public feedback submit,
+   persisted ERP record, rating area, QR UI and local demo storage).
+8. QR encoder is vendored locally; QR generation does not require an external service.
+9. Generated QR SVG was converted to a test image and successfully decoded back to the
+   exact feedback URL using an independent QR decoder.
+
+TOTAL AUTOMATED CHECKS: 294/294 PASSED.
+
+NOT VERIFIED IN THIS ENVIRONMENT
+--------------------------------
+- Browser UI automation / offline browser run: system Chromium navigation is blocked by
+  ERR_BLOCKED_BY_ADMINISTRATOR in this environment.
+- Actual QR camera scanning on physical phones, Windows Firewall / LAN reachability,
+  external HTTPS deployment, Windows .bat execution, and PyInstaller EXE build.
+- Smart TV, mobile device, high-volume performance, and independent penetration tests.
+
+IMPORTANT
+---------
+- Live customer QR links require the server running and a reachable host address. Set the
+  customer URL in Customer Feedback to the server PC's LAN IP for same-Wi-Fi customers;
+  use HTTPS hosting for remote customers. Do not put localhost in a QR for other devices.
+- Standalone demo HTML stores records in browser localStorage only. It is not the live
+  database and cannot receive feedback from customer phones.
+- Default owner password remains admin123; change it before production.
+- Existing V7 scope limits remain: PRQ/GRN/MIV/AST are registers, not a transactional
+  stock ledger or full accounting posting system.

@@ -1,0 +1,56 @@
+SKYLINE ERP v1.3.0 - MD COMMAND CENTRE COMPLETED (MONITOR + DECIDE + APPROVE + LEAD)
+
+DESIGN: unchanged. The new parts reuse the existing cards, tables, pills, buttons and modals.
+All earlier features are kept (nothing removed): department workspaces, work board, reports, meetings,
+notes, personal pad, notifications, TV display, finance core, 39 ERP modules, security / 2FA / audit / backup.
+
+OWNER (MD) DASHBOARD - what is on it now
+ 1. Company Overview      - projects, revenue, expenses, profit, budget / spend (as before)
+ 2. Project Monitoring    - progress, delayed, completed (as before)
+ 3. Department Performance- department table + NEW "Department head performance review":
+                            head name, open actions, MD-task counts (open / done / overdue), last star rating,
+                            [Review] button -> 1-5 stars + remarks, review history
+ 4. Approval Centre       - NEW: pending Approvals + Purchase Orders are listed with Approve / Reject buttons
+                            (optional note). Requester is notified. Audit-trailed. Double decisions blocked.
+ 5. Business Development  - enquiries, clients, tenders, won orders (as before)
+ 6. Problem & Risk Alerts - project delay, material shortage, quality issue, open risk (as before)
+ 7. MD's My Work          - NEW: Assign task (department or a person, priority, due date), Record decision,
+                            Follow-up, status tracking, overdue flag, edit / delete. Departments are notified and
+                            send progress back (In Progress / Blocked / Done + short note) which notifies the MD.
+ 8. Company Reports       - daily / weekly / monthly counters + NEW "Latest department reports" list
+ 9. Company Targets       - NEW: set company / department targets; actual vs target with progress bar and status
+                            (Achieved / On track / Behind / Missed). Revenue, expenses, profit, completed projects,
+                            won orders and monthly reports are read automatically from the ERP; others updated manually.
+ +  Owner Security & Data Protection (2FA, audit, backup) - as before
+
+OWNER NAVIGATION: added "All ERP Modules" and "Finance & Operations" (open in a new tab with the same session,
+no second login) so every existing feature is reachable from the Owner dashboard.
+
+DEPARTMENT SIDE: Department heads, employees and HR see a "From the MD" card on their dashboard (only items for their
+department or assigned to them). They can mark In Progress / Blocked / Done. Other departments' items are never shown.
+
+GREETING (all logins, every login)
+ - Short and name-wise: "Good morning, <Name>. Welcome to <Department>."  (Owner: "Good morning, Mister B B Dahake. Welcome to Skyline.")
+ - Female voice preferred; voices installed on the PC (offline) are chosen first; male voices are avoided.
+ - Natural pitch / rate (the old squeaky pitch 1.5 is gone). Spoken once per login (not on every refresh).
+ - Same short greeting added to the offline / browser-only screens (index, legacy, demo).
+
+OFFLINE: no internet needed. No CDN, font or API calls were added (verified: zero external requests in the browser test).
+The server runs on the office PC / LAN only. Service-worker cache bumped to v1.3.0.
+
+TECHNICAL
+ - server.py and server_production.py: new tables md_work, md_targets, md_reviews (auto-created, existing data kept);
+   new endpoints /api/dept/md/work, /work/update, /work/status, /work/delete, /target, /target/delete, /review,
+   /review/delete, /decide. Owner-only except /work/update (own department or own assignment, status + note only).
+ - department_workspace.html (+ Skyline_ERP_Department_Workspace.html), legacy.html (session hand-over),
+   index.html / Skyline_ERP_Main.html / 1_DEMO_double_click.html (greeting), sw.js.
+ - New tests: tests/v13_api_test.py (58 checks), tests/v13_ui_test.py (34 checks).
+ - Older tests/v11_ui_test.py updated to the new greeting wording.
+
+KNOWN LIMITS (honest)
+ - New MD features need the Skyline server (QMS_Project/START_SERVER.bat). The browser-only double-click demo and the
+   offline fall-back screens keep working as before but do not contain the new MD task / target / review tables.
+ - The actual voice depends on the voice packs installed in Windows / the browser. If no female voice is installed the
+   system default is used. Install one (Windows Settings > Time & language > Speech > Manage voices, e.g. Zira / Heera).
+ - Browsers may block speech until the first click on a page; the greeting then shows "Tap here to hear your greeting".
+ - Owner can approve Approvals and Purchase Orders only. Other registers keep their existing approval rules.

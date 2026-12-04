@@ -1,0 +1,35 @@
+SKYLINE ERP V5 - FULL REVIEW + FIXES  (on top of V4)
+
+A. BUGS FOUND AND FIXED (all confirmed by test before fixing)
+ 1. TV screen showed all ZERO. V3 blocked /api/all for TV accounts but the TV slides still
+    depended on it. New read-only endpoint /api/tv gives TV only non-sensitive module data
+    (no employees, payroll, attendance, leave, accounts, CRM, messages; customer feedback is
+    stripped to rating/type/status - no names, mobile numbers or comments).
+ 2. Server hung / dropped the connection (no reply) on unknown URL, bad JSON or any error.
+    Now returns clean 404 / 400 / 500 JSON.
+ 3. Restore deleted current data BEFORE checking the ZIP. A wrong/corrupt ZIP could wipe data.
+    Now the ZIP is validated (must contain a readable qms.db) first; invalid file = nothing changed.
+    Restore also logs everyone out (old sessions cleared) and still makes a safety backup first.
+ 4. Backup ZIP contained a stray temporary file (qms_backup_snapshot.tmp). Removed.
+ 5. Screen said "Restored" / closed the form even when the server REFUSED the action
+    (permission denied, bad backup, etc.). Save, Delete, Backup and Restore now show the real
+    server error message.
+ 6. One failed-login lock blocked EVERY user on the network for 60 s. Lock is now per computer (IP).
+    Login screen shows a clear "wait 1 minute" message.
+ 7. Owner login session never expired. Now expires after 12 hours (same as other users).
+ 8. Role value of a new user was not validated (only emp / hr / tv allowed now).
+ 9. Deleting a user left the photo file behind - now removed.
+10. Static file server: URL-decoding, safer folder check, more file types (css, js, webp, woff2, pdf...),
+    X-Frame-Options: DENY added (anti click-jacking).
+11. /api/dl returned a crash for a missing backup name - now 404.
+
+B. NEW FEATURES (from research of ISO 9001 QMS software: Ideagen, ETQ, Qualio, QT9, etc.)
+ 1. AUDIT TRAIL (owner only, side menu "Audit Trail"): who / when / what - logins, failed logins,
+    record create, record change (with the names of the fields changed), delete, user add/delete/
+    password change, backup, restore. Searchable, last 1000 shown, 20,000 kept.
+ 2. CAPA: new fields "Root Cause" and "Effectiveness Check" (Pending / Effective / Not Effective)
+    - ISO 9001 clause 10.2 asks for root cause and review of effectiveness.
+ 3. Document Control: new fields "Approved By" and "Effective Date" (clause 7.5).
+ Old records stay valid; new fields are simply empty on them.
+
+C. UNCHANGED: database format, API routes, owner/department permission model, V4 dashboard UI.

@@ -111,8 +111,8 @@ th{letter-spacing:.8px;font-weight:600}.cl{background:#2563eb26;color:#93c5fd}
 #side{top:62px}#main{padding-top:84px}.tb-btn .tb-icon{font-size:16px}
 .emp-welcome{position:relative;overflow:hidden;padding:25px;border-radius:18px;background:linear-gradient(115deg,#10264b,#123b68 58%,#16445b);border:1px solid #55b8ff35;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.emp-welcome:after{content:'';position:absolute;width:230px;height:230px;border-radius:50%;right:-65px;top:-110px;border:1px solid #ffffff18;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}.emp-welcome .ew-info{position:relative;z-index:1;flex:1;min-width:180px}.emp-welcome h1{font-size:clamp(23px,3vw,32px);margin:4px 0;color:#f3f8ff}.emp-welcome .ew-meta{color:#b6c9e5;font-size:12px}.emp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}.emp-kpi{padding:17px;border-radius:14px;background:linear-gradient(145deg,#14233e,#101a2d);border:1px solid #ffffff13;min-height:108px}.emp-kpi b{font-size:29px;display:block;margin:6px 0}.emp-kpi .ek-label{font-size:12px;color:#91a5c4}.emp-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.emp-panel{background:#111c30;border:1px solid #ffffff15;border-radius:14px;padding:17px;min-width:0}.emp-panel h3{font-size:14px;margin:0 0 10px}.emp-action{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #ffffff12;border-radius:10px;margin:7px 0;color:#dce8fa;cursor:pointer}.emp-action:hover{background:#1a2c49}.emp-action span:first-child{font-size:19px}.emp-action small{display:block;color:#8fa2c0;font-size:11px}.emp-list{padding:10px 0;border-top:1px solid #ffffff12;font-size:12px;line-height:1.5}.emp-list:first-of-type{border-top:0}.emp-tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#2563eb25;color:#93c5fd;font-size:10px}
 @media(max-width:800px){#topbar{padding:0 10px;height:58px}#side{top:58px}#main{padding-top:76px}.tb-sub,.tb-brand{display:none}.tb-left,.tb-right{gap:5px}.net-pill{padding:7px 8px}.emp-section{grid-template-columns:1fr}}
-</style></head><body>
-<div id=login><canvas id=lbg></canvas><div class=o style="background:#2563eb;left:-80px;top:-80px"></div><div class=o style="background:#4da3ff;right:-80px;bottom:-80px;animation-delay:2s"></div><div class=box><div id=lgl></div><h2 class=sh id=lc></h2><div class=mu>ISO 9001:2015 Quality Management System</div><div class=est>Since 1996 · 30+ Years of Trust</div><select id=ls onchange="setL(this.value)"><option value=en>English<option value=or>ଓଡ଼ିଆ<option value=hi>हिन्दी</select><input id=uid placeholder="Employee ID (leave blank to sign in as the owner)" autocomplete=username onkeydown="event.key=='Enter'&&login()"><div class=pwr><input id=pw type=password placeholder=Password onkeydown="event.key=='Enter'&&login()"><span id=eye onclick=eyet() title="Show / hide password"></span></div><input id=ot inputmode=numeric maxlength=6 placeholder="6-digit authentication code" style=display:none onkeydown="event.key=='Enter'&&login()"><button id=lb onclick=login() style=width:100%>Login</button><p id=err style=color:#ff8080;margin:0></p></div></div>
+</style><style>#lgtabs{width:100%;align-self:stretch;box-sizing:border-box;display:flex;gap:6px;background:#0b1428;border:1px solid #ffffff1f;border-radius:14px;padding:4px;margin:2px 0 4px}#lgtabs button{flex:1;white-space:nowrap;background:transparent;color:#9fb2d0;border:0;border-radius:11px;padding:9px 6px;font-weight:650;cursor:pointer}#lgtabs button.on{background:#2563eb;color:#fff;box-shadow:0 4px 14px #2563eb55}</style></head><body>
+<div id=login><canvas id=lbg></canvas><div class=o style="background:#2563eb;left:-80px;top:-80px"></div><div class=o style="background:#4da3ff;right:-80px;bottom:-80px;animation-delay:2s"></div><div class=box><div id=lgl></div><h2 class=sh id=lc></h2><div class=mu>ISO 9001:2015 Quality Management System</div><div class=est>Since 1996 · 30+ Years of Trust</div><select id=ls onchange="setL(this.value)"><option value=en>English<option value=or>ଓଡ଼ିଆ<option value=hi>हिन्दी</select><div id=lgtabs><button id=tabS class=on onclick="lgMode(0)">Staff / Owner</button><button id=tabC onclick="lgMode(1)">Customer / Supplier</button></div><input id=uid placeholder="Employee ID (blank = Owner)" autocomplete=username onkeydown="event.key=='Enter'&&login()"><p id=lgnote class=mu style="display:none;margin:0;font-size:12px">Use the Login ID and password given to you by Skyline. You will see only your own orders, drawings and invoices.</p><div class=pwr><input id=pw type=password placeholder=Password onkeydown="event.key=='Enter'&&login()"><span id=eye onclick=eyet() title="Show / hide password"></span></div><input id=ot inputmode=numeric maxlength=6 placeholder="6-digit authentication code" style=display:none onkeydown="event.key=='Enter'&&login()"><button id=lb onclick=login() style=width:100%>Login</button><p id=err style=color:#ff8080;margin:0></p></div></div>
 <div id=ss></div>
 <div id=topbar aria-label="System status and notifications">
  <div class="tb-left"><div class="tb-brand">SKYLINE <span style="color:#38bdf8">ERP</span></div><div class="tb-sub">WORKSPACE STATUS</div></div>
@@ -225,7 +225,8 @@ function setL(v){lang=v;try{localStorage.setItem('lg',v)}catch(e){}ui();if(tok){
 const GH={meet:'Meetings & Alerts (To = All / Department name / User ID)',doc:'Quality · ISO 9001',emp:'HR & People',prd:'Operations',crm:'Business & Finance',saf:'Safety',apr:'Admin',kzn:'Kaizen & Sharing (To = All / Department name / User ID)'};
 function side(){$('#side').innerHTML=LG(90)+`<h4>${esc(C.company)}</h4>${OW()}<br><select onchange="setL(this.value)"><option value=en>English<option value=or>ଓଡ଼ିଆ<option value=hi>हिन्दी</select><br><br><a id=n_dash onclick="go('dash')">📊 ${t('dash')}</a><a id=n_prof onclick="go('prof')">🏭 Company Profile</a>`+Object.keys(M).map(k=>(GH[k]?`<h5>${GH[k]}</h5>`:'')+`<a id=n_${k} onclick="go('${k}')">${M[k][1]} ${tt(k)}</a>`).join('')+`<a id=n_files onclick="go('files')">📎 ${t('files')}</a><a id=n_bk onclick="go('bk')">💾 ${t('bk')}</a><a id=n_sed onclick="go('sed')">🎬 TV Slide Editor</a><a id=n_mail onclick="go('mail')">✉️ Email</a><a id=n_sec onclick="go('sec')">🔐 Security</a><a id=n_aud onclick="go('aud')">🧾 Audit Trail</a><a id=n_cal onclick="go('cal')">📅 Calendar & Alerts</a><a id=n_me onclick="go('me')">🙂 My Profile</a><a onclick=vtog()><span id=vl></span></a><a onclick=tvStart()>📺 ${t('tv')}</a><a id=n_lo onclick=doLogout()>🚪 Logout</a><a onclick="post('/api/quit',{}).then(()=>window.close())">⏻ Exit (stop server)</a>`;$('#side select').value=lang;const n=$('#n_'+cur);n&&n.classList.add('on');vlab();sideRole()}
 let ME={uid:'owner',name:'Owner',dept:'All',role:'owner'};
-async function login(){const i=($('#uid').value||'').trim().toLowerCase(),own=!i||i=='owner';const ch=window._ch;const r=await fetch(ch?'/api/login/verify':(own?'/api/login':'/api/ulogin'),{method:'POST',body:JSON.stringify(ch?{c:ch,code:$('#ot').value}:{i,p:$('#pw').value,o:$('#ot').value})});if(!r.ok){let m='';try{m=(await r.clone().json()).m||''}catch(x){}if(ch){window._ch=null;$('#ot').value=''}$('#err').textContent=r.status==429?'⏳ Too many failed attempts. Please wait 1 minute and try again.':(m?'✖ '+m:'✖ Incorrect login details or code. Too many failed attempts will temporarily lock sign-in.');if(m&&r.status==401){$('#ot').style.display='';$('#ot').focus()}return}const jj=await r.json();if(jj.need=='email'){window._ch=jj.c;$('#ot').style.display='';$('#ot').value='';$('#ot').placeholder='Code from owner email';$('#err').textContent='📧 A 6-digit code was emailed to the owner. Enter it above and press Login.';$('#ot').focus();return}window._ch=null;tok=jj.t;try{sessionStorage.setItem('sky_tok',tok)}catch(e){}if(!own)ME=await(await fetch('/api/me?tok='+tok)).json();if(ME.role!=='tv'&&ME.role!=='owner'&&location.protocol!=='file:'&&!(window.__skyOffline&&window.__skyOffline.state().offTok)){location.href='/department_workspace.html#tok='+encodeURIComponent(tok);return}$('#login').remove();const tb=$('#topbar');if(tb)tb.style.display='flex';await load();side();go('dash');setInterval(()=>{const e=$('#clk');if(e){e.textContent=new Date().toLocaleTimeString();$('#dt').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}},1000);setInterval(()=>load().then(chk).catch(()=>0),30000);checkConnection();if(window._netTimer)clearInterval(window._netTimer);window._netTimer=setInterval(checkConnection,60000);chk();if(ME.role=='tv')tvStart()}
+window._cm=0;function lgMode(m){window._cm=m;$('#tabS').classList.toggle('on',!m);$('#tabC').classList.toggle('on',!!m);$('#uid').placeholder=m?'Customer Login ID':'Employee ID (blank = Owner)';$('#lgnote').style.display=m?'':'none';$('#err').textContent='';window._ch=null;$('#ot').style.display='none';$('#uid').focus()}
+async function login(){const i=($('#uid').value||'').trim().toLowerCase(),own=!window._cm&&(!i||i=='owner');if(window._cm&&!i){$('#err').textContent='✖ Enter your customer Login ID.';return}const ch=window._ch;const r=await fetch(ch?'/api/login/verify':(own?'/api/login':'/api/ulogin'),{method:'POST',body:JSON.stringify(ch?{c:ch,code:$('#ot').value}:{i,p:$('#pw').value,o:$('#ot').value})});if(!r.ok){let m='';try{m=(await r.clone().json()).m||''}catch(x){}if(ch){window._ch=null;$('#ot').value=''}$('#err').textContent=r.status==429?'⏳ Too many failed attempts. Please wait 1 minute and try again.':(m?'✖ '+m:'✖ Incorrect login details or code. Too many failed attempts will temporarily lock sign-in.');if(m&&r.status==401){$('#ot').style.display='';$('#ot').focus()}return}const jj=await r.json();if(jj.need=='email'){window._ch=jj.c;$('#ot').style.display='';$('#ot').value='';$('#ot').placeholder='Code from owner email';$('#err').textContent='📧 A 6-digit code was emailed to the owner. Enter it above and press Login.';$('#ot').focus();return}window._ch=null;tok=jj.t;if(!own)ME=await(await fetch('/api/me?tok='+tok)).json();if(window._cm&&ME.role!=='customer'){try{await fetch('/api/logout?tok='+tok,{method:'POST'})}catch(x){}tok='';$('#err').textContent='✖ This is a staff login. Choose the Staff / Owner tab.';return}if(ME.role==='customer'&&location.protocol!=='file:'){location.href='/customer.html#tok='+encodeURIComponent(tok);return}if(ME.role!=='tv'&&location.protocol!=='file:'&&!(window.__skyOffline&&window.__skyOffline.state().offTok)){location.href='/department_workspace.html#tok='+encodeURIComponent(tok);return}$('#login').remove();const tb=$('#topbar');if(tb)tb.style.display='flex';await load();side();go('dash');setInterval(()=>{const e=$('#clk');if(e){e.textContent=new Date().toLocaleTimeString();$('#dt').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}},1000);setInterval(()=>load().then(chk).catch(()=>0),30000);checkConnection();if(window._netTimer)clearInterval(window._netTimer);window._netTimer=setInterval(checkConnection,60000);chk();if(ME.role=='tv')tvStart()}
 function sideRole(){const s=$('#side'),ex=s.lastElementChild;if(ME.role!='owner'){['bk','sed','mail','sec','files','aud'].forEach(k=>{const n=$('#n_'+k);n&&n.remove()});ex.style.display='none'}
 if(['owner','hr'].includes(ME.role))ex.insertAdjacentHTML('beforebegin','<a id=n_usr onclick="go(\'usr\')">🔑 Users & Login</a>');const o=$('#side h4');if(o&&ME.role!='owner')o.insertAdjacentHTML('afterend','<div class=mu style="text-align:center;font-size:12px">'+esc(ME.name)+' · '+esc(ME.dept)+'</div>')}
 function usrPg(){fetch('/api/users?tok='+tok).then(r=>r.json()).then(U=>{const D=depts().length?depts():['Quality','Production','Stores','Purchase','Accounts','HR','Design','Safety','Dispatch','Sales'],R=ME.role=='owner'?['emp','hr','tv']:['emp','tv'];$('#main').innerHTML=`<h2>🔑 Users & Login</h2><div class=card><div class=fg><div><label>Login ID</label><input id=nu></div><div><label>Full name</label><input id=nn></div><div><label>Department</label><select id=nd>${D.map(d=>`<option>${esc(d)}`).join('')}</select></div><div><label>Role</label><select id=nr>${R.map(r=>`<option>${r}`).join('')}</select></div><div><label>Password (min 6)</label><input id=np></div></div><br><button onclick=uadd()>Create ID</button> <small class=mu>emp = own department only · hr = manages IDs · tv = read-only TV screen</small></div><br><div class=card style=overflow:auto><table><tr><th>ID<th>Name<th>Dept<th>Role<th></tr>${U.map(u=>`<tr><td>${esc(u.uid)}<td>${esc(u.name)}<td>${esc(u.dept)}<td>${esc(u.role)}<td><button class=x onclick="upw('${esc(u.uid)}')">Reset password</button> <button onclick="udel('${esc(u.uid)}')">Delete</button>`).join('')}</table></div>`})}
@@ -400,7 +401,7 @@ const _sr=sideRole;sideRole=function(){_sr();if(ME.role=='owner'||ME.role=='tv')
 document.querySelectorAll('#side h5').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.tagName!='H5'){if(n.tagName=='A'&&n.id)any=true;n=n.nextElementSibling}if(!any)h.remove()});
 const o=$('#side h4');o&&o.insertAdjacentHTML('afterend','<div style="text-align:center;margin:6px">'+avh(ME.uid,64)+'</div>');hyd()};
 const _go=go;go=function(k){_go(k);if(k=='cust')fbCard();hyd()};
-async function doLogout(){try{await post('/api/logout',{})}catch(e){}try{sessionStorage.removeItem('sky_tok')}catch(e){}location.reload()}
+async function doLogout(){try{await post('/api/logout',{})}catch(e){}location.reload()}
 setInterval(()=>{if(tok&&!['owner','tv'].includes(ME.role)&&Date.now()-idl>18e5)doLogout()},30000);
 function dashD(){
  const D=A.d||{},h=new Date().getHours(),greeting=h<12?'Good morning':h<17?'Good afternoon':'Good evening',today=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),td=new Date().toISOString().slice(0,10);
@@ -832,7 +833,7 @@ const _side=side;side=function(){
   // existing login token in the URL fragment (never sent in the HTTP request).
   if(ME.role==='owner'&&location.protocol!=='file:'&&!$('#n_erp_core')){
     const a=$('#n_acc');
-    if(a)a.insertAdjacentHTML('afterend','<a id=n_erp_core data-k=erp_core onclick="location.href=\'/erp_core.html#tok=\'+encodeURIComponent(tok)">📚 Finance & Operations Core</a>');
+    if(a)a.insertAdjacentHTML('afterend','<a id=n_erp_core data-k=erp_core onclick="window.open(\'/erp_core.html#tok=\'+encodeURIComponent(tok),\'_blank\',\'noopener\')">📚 Finance & Operations Core</a>');
   }
   regroup();topBtn();const k=typeof cur!='undefined'?cur:'dash';mark(k)
 };
@@ -1039,165 +1040,4 @@ const wrap=name=>{const f=window[name];if(typeof f!=='function')return;window[na
 wrap('dash');wrap('dashD');
 })();
 </script>
-<style id="sky151">
-/* v1.5.1 - mobile bottom bar + drawer, collapsible dashboard, TV maintenance. Added only; nothing existing is changed. */
-#skybn{display:none}#skyov{display:none}
-.skychips{position:sticky;top:0;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:6px 0;background:var(--bg);scrollbar-width:none}.skychips::-webkit-scrollbar{display:none}
-.skychips button{white-space:nowrap;padding:6px 12px;font-size:12px;border-radius:99px;background:#1e2a47}
-.skyfold{margin:10px 0}.skyfold>h3{cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin:0!important;padding:12px 14px;border-radius:14px;background:var(--c);border:1px solid var(--ln);font-size:15px;user-select:none}
-.skyfold>h3:after{content:'\25BE';transition:transform .2s;opacity:.7}.skyfold.shut>h3:after{transform:rotate(-90deg)}
-.skyfold.shut>.skybody{display:none}.skybody{margin-top:8px}
-#skymaint{position:fixed;inset:0;z-index:9;background:radial-gradient(700px 500px at 20% 20%,#2563eb55,transparent),#070b18;color:#e8ecf8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-#skymaint .g{font-size:min(22vw,150px);animation:sp 6s linear infinite;line-height:1}#skymaint h1{font-size:min(8vw,56px);margin:.3em 0}#skymaint p{font-size:min(4.4vw,26px);color:#cfd8ee;max-width:900px}
-body.skytv #side,body.skytv #topbar,body.skytv #skybn{display:none!important}
-@media(max-width:800px){
- #side{position:fixed!important;left:0;top:0;bottom:0;width:84%!important;max-width:320px;transform:translateX(-105%);transition:transform .25s;z-index:7;box-shadow:8px 0 30px #0008}
- body.skydr #side{transform:none}body.skydr #skyov{display:block;position:fixed;inset:0;background:#0009;z-index:6}
- #main{margin:0!important;padding:14px 12px 96px!important}
- #skybn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0c1228f2;backdrop-filter:blur(10px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
- #skybn button{flex:1;background:none!important;border:0;color:#b9c3e6;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;border-radius:10px;box-shadow:none!important;transform:none!important}
- #skybn button b{font-size:19px;font-weight:400}#skybn button.on{color:#fff;background:#1b2447!important}
-}
-</style>
-<script id="sky151js">
-(function(){
-const ssg=()=>{try{return sessionStorage}catch(e){return null}};
-const wsGo=(p,x)=>{location.href='/department_workspace.html#tok='+encodeURIComponent(tok)+'&p='+p+(x||'')};window.skyWs=wsGo;
-/* 1. Same-window login hand-over: any page can open this one with #tok=... and a reload keeps the session (cleared on logout) */
-(async()=>{try{
-  if(location.protocol==='file:')return;
-  const ss=ssg();let t=new URLSearchParams(location.hash.slice(1)).get('tok');if(!t&&ss)t=ss.getItem('sky_tok');if(!t)return;
-  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-  const r=await fetch('/api/me?tok='+encodeURIComponent(t));if(!r.ok){ss&&ss.removeItem('sky_tok');return}
-  tok=t;ME=await r.json();ss&&ss.setItem('sky_tok',t);
-  const lg=$('#login');if(lg)lg.remove();const tb=$('#topbar');if(tb)tb.style.display='flex';
-  await load();side();go('dash');
-  setInterval(()=>{const e=$('#clk');if(e){e.textContent=new Date().toLocaleTimeString();$('#dt').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}},1000);
-  setInterval(()=>load().then(chk).catch(()=>0),30000);checkConnection();if(window._netTimer)clearInterval(window._netTimer);window._netTimer=setInterval(checkConnection,60000);chk();
-  if(ME.role=='tv')tvStart();
-}catch(e){}})();
-/* 2. Workspace links inside the ERP sidebar (same window) */
-const _s2=side;side=function(){_s2();try{
-  if(location.protocol==='file:'||!ME)return;const d=$('#n_dash');if(!d||$('#n_skyws'))return;
-  const L=ME.role==='owner'
-   ?`<h5 id=n_skyws>🏢 MD & Departments</h5><a onclick="skyWs('home')">🧭 MD Command Centre</a><a onclick="skyWs('departments')">＋ Department Setup</a><a onclick="skyWs('users')">♙ Department Logins</a><a onclick="skyWs('gate')">✉ Approvals & Security</a>`
-   :ME.role==='tv'?'':`<a id=n_skyws onclick="skyWs('home')">🏢 My Department Workspace</a>`;
-  d.insertAdjacentHTML('afterend',L);
-}catch(e){}};
-/* 3. Collapsible dashboard sections + quick-jump chips (less scrolling) */
-function fold(rootSel,key){
-  const root=document.querySelector(rootSel);if(!root||root.dataset.skyfold)return;root.dataset.skyfold=1;
-  let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
-  const kids=[...root.children],groups=[];let cur=null;
-  kids.forEach(k=>{if(k.tagName==='H3'){cur={h:k,b:[]};groups.push(cur)}else if(cur)cur.b.push(k)});
-  if(groups.length<3)return;
-  const chips=document.createElement('div');chips.className='skychips';
-  groups.forEach((g,i)=>{
-    const w=document.createElement('div'),id=String(g.h.textContent).replace(/[^\w]+/g,'_').slice(0,30)+i,bd=document.createElement('div');
-    w.className='skyfold'+((id in st?!st[id]:i>1)?' shut':'');w.id='sf_'+i;bd.className='skybody';
-    root.insertBefore(w,g.h);w.appendChild(g.h);g.b.forEach(x=>bd.appendChild(x));w.appendChild(bd);
-    g.h.onclick=()=>{w.classList.toggle('shut');st[id]=!w.classList.contains('shut');try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
-    const c=document.createElement('button');c.className='x';c.textContent=g.h.textContent.replace(/^\W+/,'').replace(/^\d+\.\s*/,'').slice(0,22);
-    c.onclick=()=>{w.classList.remove('shut');st[id]=true;w.scrollIntoView({behavior:'smooth',block:'start'})};chips.appendChild(c);
-  });
-  root.insertBefore(chips,root.firstChild);
-}
-const _d2=dash;dash=function(){const r=_d2.apply(this,arguments);try{fold('#sky-md-cockpit','sky_fold_md')}catch(e){}return r};
-/* 4. Mobile bottom bar + side drawer */
-function bn(){
-  if($('#skybn'))return;const off=location.protocol==='file:';
-  document.body.insertAdjacentHTML('beforeend',`<div id=skyov></div><div id=skybn><button data-a=home><b>🏠</b>Home</button><button data-a=mods><b>📂</b>Modules</button>${off?'':'<button data-a=ws><b>🏢</b>Workspace</button><button data-a=bell><b>🔔</b>Alerts</button>'}</div>`);
-  $('#skyov').onclick=()=>document.body.classList.remove('skydr');
-  $('#skybn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-    if(a==='home'){document.body.classList.remove('skydr');go('dash')}
-    else if(a==='mods')document.body.classList.toggle('skydr');
-    else if(a==='ws')wsGo('home');else if(a==='bell'){document.body.classList.remove('skydr');toggleNotiPanel()}};
-  $('#side').addEventListener('click',e=>{if(e.target.closest('a'))document.body.classList.remove('skydr')});
-}
-bn();
-/* 5. TV: dedicated display account (no owner screens), maintenance mode */
-const _tvS=tvStart;tvStart=async function(){
-  await _tvS.apply(this,arguments);
-  try{
-    if(ME&&ME.role==='tv'){document.body.classList.add('skytv');const b=[...document.querySelectorAll('#t9c button')].find(x=>/Esc/.test(x.textContent));if(b){b.textContent='⏻ Logout';b.onclick=()=>doLogout()}}
-    maint();
-  }catch(e){}
-};
-const _tvX=tvStop;tvStop=function(){if(ME&&ME.role==='tv')return;clearInterval(window._skyMT);const m=$('#skymaint');if(m)m.remove();return _tvX.apply(this,arguments)};
-function maint(){
-  clearInterval(window._skyMT);
-  const run=async()=>{try{
-    const j=await api('/api/tv'),mt=(j&&j.maint)||{};let el=$('#skymaint');
-    if(mt.on){if(!el){el=document.createElement('div');el.id='skymaint';document.body.appendChild(el)}
-      el.innerHTML=`<div class=g>⚙️</div><h1>Under Maintenance</h1><p>${esc(mt.msg||'We will be back shortly.')}</p>`}
-    else if(el)el.remove();
-  }catch(e){}};
-  run();window._skyMT=setInterval(run,20000);
-}
-const _sed=sedPg;sedPg=async function(){await _sed.apply(this,arguments);try{await tvAdmin()}catch(e){}};
-async function tvAdmin(){
-  const m=$('#main');if(!m||$('#skytvadm')||ME.role!=='owner')return;
-  let U=[],mt={on:false,msg:''};
-  try{U=(await api('/api/users')).filter(u=>u.role==='tv')}catch(e){}
-  try{mt=(await api('/api/tv')).maint||mt}catch(e){}
-  const pw=Math.random().toString(36).slice(2,10);
-  m.insertAdjacentHTML('beforeend',`<div class=g2 id=skytvadm style="margin-top:14px"><div class=card><h4>📺 Dedicated TV account</h4><p class=mu>A TV login opens only the slideshow. It cannot see the owner dashboard, cannot edit anything and Esc is disabled. Use it on the office TV.</p>
-  ${U.map(u=>`<div class=bar style="align-items:center"><b>${esc(u.uid)}</b><span class=mu>${esc(u.name)}</span><button class=x onclick="tvPw('${esc(u.uid)}')">Reset password</button><button class=d onclick="tvDel('${esc(u.uid)}')">Delete</button></div>`).join('')||'<p class=mu>No TV account yet.</p>'}
-  <div class=fg><label>Login ID<input id=tvi value="${U.length?'tv2':'tv'}"></label><label>Password (min 6)<input id=tvp value="${pw}"></label></div><div class=bar><button onclick="tvAdd()">Create TV account</button></div><p class=mu id=tvmsg></p></div>
-  <div class=card><h4>🛠 Maintenance mode</h4><p class=mu>Shows a "Under Maintenance" screen on every TV until you switch it off.</p>
-  <label style=display:block><input type=checkbox id=tvmon style=width:auto ${mt.on?'checked':''}> Maintenance mode ON</label><label>Message on the TV<textarea id=tvmmsg rows=3>${esc(mt.msg||'Our display is under maintenance. We will be back shortly.')}</textarea></label><div class=bar><button onclick="tvMaintSave()">Save</button></div></div></div>`);
-}
-window.tvAdd=async()=>{const i=$('#tvi').value.trim().toLowerCase(),p=$('#tvp').value;const j=await post('/api/user',{a:'add',i,p,name:'TV Display',dept:'Common',role:'tv'});
-  if(j&&j.e){alert(typeof j.e==='string'?j.e:'Could not create the account');return}
-  $('#tvmsg').innerHTML=`✅ Created. Login ID <b>${esc(i)}</b> · Password <b>${esc(p)}</b> — note it down now.`};
-window.tvPw=async u=>{const p=prompt('New password for '+u+' (min 6 characters)');if(!p)return;const j=await post('/api/user',{a:'pw',i:u,p});if(j&&j.e)alert(j.e);else alert('Password changed')};
-window.tvDel=async u=>{if(!confirm('Delete TV account '+u+'?'))return;await post('/api/user',{a:'del',i:u});sedPg()};
-window.tvMaintSave=async()=>{await post('/api/tv/maint',{on:$('#tvmon').checked,msg:$('#tvmmsg').value});alert($('#tvmon').checked?'Maintenance mode is ON for all TVs':'Maintenance mode is OFF')};
-})();
-</script>
-
-<script id="sky151noti">
-/* v1.5.1: server notifications (reply / delete / sound) inside the existing ERP Notification Centre */
-(function(){
-if(location.protocol==='file:')return;
-let SN={items:[],unread:0},last=null,RP={id:0,txt:''},ctx=null,pend=false;
-const ac=()=>{try{const A=window.AudioContext||window.webkitAudioContext;return ctx=ctx||new A()}catch(e){return null}};
-function tone(){const c=ac();if(!c||c.state!=='running')return false;const t=c.currentTime;[[1318.5,0],[1568,.13],[2093,.26]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.25,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+1.2);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+1.3)});try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return true}
-function ding(){const c=ac();if(!c)return;if(c.state==='running')return tone();c.resume().then(()=>{c.state==='running'?tone():pend=true}).catch(()=>{pend=true})}
-const unlock=()=>{const c=ac();if(c&&c.state!=='running')c.resume().then(()=>{if(pend){pend=false;tone()}}).catch(()=>{})};
-['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{passive:true}));
-function pill(){let p=document.getElementById('skysnd');if(ctx&&ctx.state==='running'){if(p)p.remove();return}
-  if(!p&&typeof ME!=='undefined'&&ME&&ME.role!=='tv'&&tok&&!document.getElementById('login'))document.body.insertAdjacentHTML('beforeend','<button id=skysnd onclick="skySndOn()" style="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:7;background:#142541;color:#fff;border:1px solid #38bdf855;border-radius:99px;padding:9px 16px;font-size:13px">🔔 Tap to turn on notification sound</button>')}
-window.skySndOn=()=>{ac();unlock();setTimeout(()=>{ding();pill()},200)};setInterval(pill,2500);
-const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ago=t=>{try{const m=Math.round((Date.now()-new Date(String(t).replace(' ','T')+'Z'))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(String(t).replace(' ','T')+'Z').toLocaleDateString()}catch(e){return ''}};
-renderNoti=function(){
-  const list=$('#notiItems'),count=$('#notiCount');if(!list||!count)return;
-  const n=(SN.unread||0)+NOTIFICATIONS.length;count.textContent=n>99?'99+':n;count.style.display=n?'inline-flex':'none';
-  const srv=SN.items.map(x=>`<div class="tb-note" style="${x.is_read?'':'border-left:3px solid #38bdf8;padding-left:9px'}"><div onclick="skyNOpen(${x.id},'${esc2(x.kind)}')" style="cursor:pointer"><b>${esc2(x.title)}</b><br><span>${esc2(x.body)}</span><small>${ago(x.created_at)}</small></div><div style="display:flex;gap:6px;margin-top:6px">${x.from_uid?`<button class="tb-btn" onclick="skyNReplyOpen(${x.id})">↩ Reply</button>`:''}<button class="tb-btn" onclick="skyNDel(${x.id})">🗑 Delete</button></div>${RP.id===x.id?`<div style="display:flex;gap:6px;margin-top:6px"><input id=skynrt maxlength=300 placeholder="Short reply…" value="${esc2(RP.txt)}" oninput="skyRP.txt=this.value" onkeydown="if(event.key==='Enter')skyNSend(${x.id})" style="flex:1;min-width:0"><button class="tb-btn" onclick="skyNSend(${x.id})">Send</button></div>`:''}</div>`).join('');
-  const loc=NOTIFICATIONS.map(x=>`<div class="tb-note">${x.html}<small>${x.time.toLocaleString()}</small></div>`).join('');
-  list.innerHTML=(srv+loc)||'<div class="tb-empty">You’re all caught up.</div>';
-  if(RP.id){const i=document.getElementById('skynrt');if(i&&document.activeElement!==i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}
-};
-window.skyRP=RP;
-window.skyNOpen=async(id,kind)=>{try{await api('/api/dept/notifs/read',{id})}catch(e){}const x=SN.items.find(y=>y.id===id);if(x&&!x.is_read){x.is_read=1;SN.unread=Math.max(0,SN.unread-1)}renderNoti();
-  const p=ME.role==='owner'?'home':(['approval','meeting_request'].includes(kind)&&ME.role==='dept_owner')?'approvals':kind.startsWith('meeting')?'meetings':kind.startsWith('md_')?'home':'work';skyWs(p)};
-window.skyNReplyOpen=id=>{RP.id=RP.id===id?0:id;RP.txt='';renderNoti()};
-window.skyNSend=async id=>{const i=document.getElementById('skynrt'),t=((i&&i.value)||RP.txt||'').trim();if(!t){alert('Write a short reply first');return}
-  const j=await post('/api/dept/notifs/reply',{id,text:t});if(j&&j.e){alert(j.e);return}const x=SN.items.find(y=>y.id===id);if(x&&!x.is_read){x.is_read=1;SN.unread=Math.max(0,SN.unread-1)}RP.id=0;RP.txt='';renderNoti()};
-window.skyNDel=async id=>{await post('/api/dept/notifs/delete',{id});const x=SN.items.find(y=>y.id===id);SN.items=SN.items.filter(y=>y.id!==id);if(x&&!x.is_read)SN.unread=Math.max(0,SN.unread-1);if(RP.id===id)RP.id=0;renderNoti()};
-clearNoti=async function(){NOTIFICATIONS.length=0;try{await post('/api/dept/notifs/delete',{all:1})}catch(e){}SN={items:[],unread:0};RP.id=0;renderNoti()};
-async function poll(){
-  if(!tok||typeof ME==='undefined'||!ME||ME.role==='tv'||document.getElementById('login'))return;
-  try{const r=await api('/api/dept/notifs');if(!r||!r.items)return;SN=r;
-    if(last===null)last=r.max_id;else if(r.max_id>last){const fresh=r.items.filter(x=>x.id>last&&!x.is_read);last=r.max_id;
-      if(fresh.length){ding();try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification(fresh[0].title,{body:fresh[0].body,tag:'sky'+fresh[0].id})}catch(e){}}}
-    if(!(RP.id&&document.activeElement&&document.activeElement.id==='skynrt'))renderNoti();
-  }catch(e){}
-}
-setInterval(poll,12000);setTimeout(poll,1500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if(pend&&ctx&&ctx.state==='running'){pend=false;tone()}}});
-})();
-</script>
-
 </body></html>

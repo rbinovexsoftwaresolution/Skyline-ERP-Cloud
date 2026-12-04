@@ -1,0 +1,24 @@
+Skyline ERP v1.9.0 - 2026-12-04
+===============================
+NEW   Department work items: attach files and photos (PDF, Office, images, zip, txt; up to 25 MB, 20 per item).
+      Photos are shrunk in the browser before upload. Thumbnails + download chips on every work card, "Attach"
+      button on existing items, delete by the uploader / Department Owner / HR.
+      Access: only the same department and Owner can open a file; customers and TV logins cannot.
+      Blocked file types: exe, bat, cmd, com, scr, msi, js, vbs, ps1, dll, jar, sh, html, svg.
+NEW   My profile photo: tap the round avatar in the sidebar (saved with the existing /api/photo, JPEG < 600 KB).
+FIX   Unknown links / typing /customer/, /Portal, /customer-login, /supplier now open the customer portal or a
+      friendly "Page not found" page with Login and Customer portal buttons (no more bare "404" text).
+CLEAN Duplicate stand-alone copies of the app moved to _archive_old/duplicate_pages/ (Skyline_ERP_Main.html,
+      Skyline_ERP_Finance_Operations.html, Skyline_ERP_Department_Workspace.html, 1_DEMO_double_click.html).
+      Old changelogs and test reports moved to docs/history/. The running app uses only QMS_Project/web/.
+NEW   Account type: Owner can create a login as Customer or Supplier (Customer portal > New customer login).
+      Suppliers get a 'Supplier' tag in the list. Adds column cust.ctype (default 'Customer', existing rows unchanged).
+NEW   Partner chat (customer portal tab 'Partners'): a Customer can message Suppliers and a Supplier can message
+      Customers directly (never customer<->customer). 1000 chars max, 20 msgs/minute, unread badge + notification.
+      Owner reads every partner chat: Customer portal > Customers > 'Partner chat log' (read only).
+DB    New tables dept_files and cp_chat (created automatically, additive).
+No existing table, user, role or password changed.
+FILES new: tests/v19_files_test.py   changed: QMS_Project/server.py, server_production.py, portal.py, web/v16.js, web/customer.html,
+      web/department_workspace.html, web/sw.js, VERSION
+TESTS tests/v16_portal_test.py 94/94, tests/v19_files_test.py 38/38, browser test of attach + photo with no JS errors.
+UPGRADE Push to GitHub, Render redeploys. Existing data untouched.

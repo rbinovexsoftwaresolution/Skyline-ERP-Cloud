@@ -1,0 +1,28 @@
+SKYLINE ERP v1.3.0 - TEST REPORT (run on a fresh database for every suite, Python 3.12, Chromium via Playwright)
+
+New suites
+  tests/v13_api_test.py ..... 58 / 58 passed  (server.py)       and 58 / 58 passed (server_production.py)
+  tests/v13_ui_test.py ...... 34 / 34 passed  (server.py)       and 34 / 34 passed (server_production.py)
+Regression suites (unchanged behaviour)
+  tests/v11_api_test.py ..... 37 / 37
+  tests/department_workspacetest.py ... 27 / 27
+  tests/v111_test.py ........ 50 / 50
+  tests/v11_ui_test.py ...... 23 / 23 (greeting expectations updated)
+Static checks
+  node --check on every inline script of department_workspace.html, index.html, legacy.html, 1_DEMO_double_click.html,
+  Skyline_ERP_Main.html: all passed.  py_compile server.py / server_production.py: passed.
+
+What the new suites prove
+  - MD can assign tasks / follow-ups / decisions; input validation (bad type, department, assignee, date, status, numbers).
+  - Notifications reach the right head / assignee and not unrelated staff; MD is notified of progress.
+  - Departments see only their own and "All" items; employees cannot see the MD block, assign, set targets, review, approve or delete.
+  - Targets (manual and auto from ERP income), reviews (1-5 stars), approvals (Approval + Purchase Order) incl. double-decision block.
+  - Audit trail records MD actions. Unauthenticated calls are rejected.
+  - Browser: all 9 sections render, approve / reject / assign / record decision / set target / review work from the UI,
+    employee sees "From the MD" and can reply, owner sees the reply, zero JavaScript errors, zero external network requests.
+  - Greeting: spoken once per login, short text, female LOCAL voice picked over male and online voices, pitch 1.1 / rate 0.95.
+
+NOT verifiable in this environment
+  - The sound of the voice itself (the speech engine was replaced by a recording stub with sample voices). Please listen once on the
+    real Windows PC and install a female voice pack if none is present.
+  - Real multi-PC / TV LAN behaviour and the Windows .bat launchers.

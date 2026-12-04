@@ -1,0 +1,38 @@
+SKYLINE ERP v1.1 — GREETING, NOTIFICATIONS, MEETING REQUESTS, SOUND/IDLE BUG FIX
+
+FIXED (important)
+1. Sound/video starting ~30 seconds after the app was closed (login page) and ~5 minutes
+   after login: the cinematic idle screen + narrator voice + music kept running on a hidden /
+   closed / minimised tab. It now starts ONLY while the page is visible and focused, and is
+   stopped immediately (screen, voice, music) when the app/tab is closed, hidden, minimised or
+   loses focus. Inside the app (after login) the idle screen is silent (no voice, no music).
+   TV display accounts keep their normal behaviour.
+2. Department Workspace standby (30 s) has the same protection, never speaks, and the optional
+   chime plays only while the page is open and active. New sidebar switch: "Idle screen: On/Off".
+
+NEW
+3. Name-wise login greeting with short voice: "Good morning, <Name>. Welcome to <Department>."
+   (once per login; "Greeting" button replays it). If the browser blocks speech before the first
+   click, it speaks on the first tap. Owner is greeted as "Mister BB Dahake" (from config.json).
+4. Notifications (bell with unread count) for: meeting requests (department -> department,
+   department -> Owner, Owner -> department), approval needed, approval / rejection results.
+   iPhone-style three-note glass-bell tone + vibration on phones + optional desktop alerts.
+   Polls every 12 s while visible, every 45 s in background. First tap/key in the page unlocks audio.
+5. Meeting requests with approval: the RECEIVING Department Owner (or the Owner for Owner
+   requests) approves/rejects; the requester is notified. Self-approval and wrong-department
+   approval are blocked on the server.
+6. Owner dashboard = overview only: counts, all departments, pending meeting requests addressed
+   to the Owner (Approve / Reject), read-only table of all cross-department requests, and
+   "Call a department meeting".
+7. Notes on every department dashboard (quick add, colour, pin, delete) and a Production
+   dashboard snapshot (shift reports today, open work orders, handovers, waiting approval).
+
+TECHNICAL
+- server.py and server_production.py: new table dept_notifs, new columns dept_meetings.target /
+  decided_by (auto-migrated on start, existing data kept), new endpoints
+  GET /api/dept/notifs, POST /api/dept/notifs/read; /api/dept/meeting accepts "target".
+- Files changed: department_workspace.html, index.html, legacy.html, Skyline_ERP_Main.html,
+  1_DEMO_double_click.html, Skyline_ERP_Department_Workspace.html, sw.js, both servers.
+- Tests: tests/v11_api_test.py (37 checks, needs a fresh server) and tests/v11_ui_test.py
+  (browser checks incl. the hidden-app idle/sound fix; needs Playwright + a running server).
+- Notification tone is synthesized in the browser (original sound, no Apple audio file).

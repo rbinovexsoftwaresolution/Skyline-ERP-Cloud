@@ -1,0 +1,25 @@
+SKYLINE ERP V8 CHANGELOG
+========================
+
+Customer Experience / QR Feedback
+- Added a department-specific QR code for each active department.
+- QR codes open the public mobile feedback form and preselect the department.
+- Added 1–5 star rating with clear rating labels.
+- Added rating areas: Overall Experience, Product Quality, Delivery, Communication,
+  Service & Support, and Value for Money.
+- Added Feedback, Complaint, and Appreciation types plus optional customer name/mobile.
+- Added customer feedback summary: total responses, average rating, low ratings,
+  open complaints, and department-wise response/rating/complaint table.
+- Added copy-link and printable QR poster actions.
+- Added an SVG QR endpoint with HTTP(S)-only payload validation and request limiting.
+- Standalone demo can save feedback locally; real customer QR scanning requires the
+  running server and a reachable LAN/HTTPS address.
+
+Hybrid / packaging
+- Bumped server ping and service-worker cache to V8.
+- Bundled the BSD-licensed Python qrcode encoder under QMS_Project/vendor so QR
+  generation does not need a network connection or an additional pip dependency.
+- Updated the Windows PyInstaller build script to include the vendor folder.
+
+Preserved the supplied ERP modules, V7 PRQ/GRN/MIV/AST additions, Windows launcher,
+offline demo, and existing records/database format.

@@ -1,0 +1,30 @@
+SKYLINE ERP v1.1.1 FINAL UI-MERGED BUILD — TEST REPORT
+
+API regression suite: 67 / 67 PASS
+Department/module CRUD smoke: 196 / 196 PASS across 39 tested module keys
+Public feedback / QR checks: 11 / 11 PASS
+V7 compatibility smoke suite: 20 / 20 PASS
+V8 compatibility smoke suite: 20 / 20 PASS
+Finance & Operations unit tests: 12 / 12 PASS
+Finance & Operations HTTP integration: 25 / 25 PASS
+Python compilation: PASS (server.py, server_production.py, erp_core.py)
+JavaScript syntax: PASS (main app, Finance & Operations screen, offline client)
+Owner navigation review: 13 department groups; all 38 existing UI modules appear once; no duplicate module links; Finance & Operations Core appears under Accounts. Employee navigation reviewed for all 11 departments: all permission-allowed modules remain visible and no duplicate links were found.
+Finance & Operations browser smoke (mocked API; main app pages exercised in the offline demo session): all eight tabs rendered; stock movement type generated the correct inward/outward API payload; tested viewport widths 320, 390, 768, 1024 and 1440 px without page-level horizontal overflow; all 38 existing module pages rendered; no page JavaScript errors in mocked browser sessions.
+Production server guard: factory password startup blocked (exit 3); startup succeeded after password change. Malicious ZIP traversal restore rejected with HTTP 400 and no escaped file created.
+ZIP archive integrity: checked after packaging.
+
+IMPORTANT TEST SCOPE:
+All API and database tests used disposable test copies/databases. Browser checks used mocked API responses, not the live company server. No Windows EXE packaging test, physical TV/mobile acceptance, live HTTPS/domain deployment, load/concurrency test, independent penetration test or offsite restore drill was performed.
+
+FUNCTIONAL LIMITATIONS:
+- GST is a management register only; no GSTN/IRP/e-invoice/e-way-bill or statutory filing.
+- MRP is single-level only; no capacity planning or automatic work/purchase orders.
+- Bank reconciliation is manual exact matching; no bank feed/import.
+- New ledger is owner-only and does not auto-migrate legacy accounts/inventory registers.
+- No complete invoice lifecycle, vendor/customer subledgers, payroll accounting, depreciation, financial statements, period close or audit-grade ledger locking.
+
+Do not treat this report as a certification for live statutory or financial use. Reconcile master data/opening balances and complete company-specific IT/accountant acceptance before live deployment.
+
+LATEST v1.2.0 DEPARTMENT WORKSPACE UPDATE
+See DEPARTMENT_WORKSPACE_TEST_REPORT.txt. Department workspace API role/isolation/approval/sticky-note/meeting/new-department demo-seed checks: 27/27 PASS. The V7/V8 service-worker expectation was updated to v1.2.0 and now checks that the department workspace is cached. Browser navigation was blocked by the managed Chromium environment; no visual browser acceptance is claimed.

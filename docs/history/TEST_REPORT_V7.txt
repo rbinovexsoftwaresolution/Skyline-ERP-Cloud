@@ -1,0 +1,38 @@
+SKYLINE ERP V7 - VALIDATION REPORT
+=================================
+Environment: Linux container, Python 3.13, Node.js 22, system Chromium present.
+
+PASSED
+------
+1. Python compilation:
+   - QMS_Project/server.py
+   - QMS_Project/backup_daily.py
+   - all tests/*.py
+2. JavaScript syntax check:
+   - inline JavaScript extracted from QMS_Project/web/index.html
+3. API / permissions / backup / restore tests (tests/apitest.py): 67/67 PASSED
+   - login and lockout, user roles, record permissions, TV restrictions,
+     file/photo access, audit trail, password changes, backup and restore.
+4. V7 smoke tests (tests/v7test.py): 20/20 PASSED
+   - V7 server ping, PRQ/GRN/MIV/AST record create/read,
+     UI and standalone demo module presence, V7 service worker cache,
+     hybrid Windows launcher configuration.
+
+NOT VERIFIED IN THIS ENVIRONMENT
+--------------------------------
+- Browser UI automation and offline-first browser test: the system Chromium binary
+  returned ERR_BLOCKED_BY_ADMINISTRATOR for both localhost and file:// navigation.
+  The Playwright scripts and browser helper are included for rerun on a normal PC.
+- Real Windows .bat execution and PyInstaller Windows build: this environment is Linux.
+- Real Windows Edge/Chrome app mode, service worker, Smart TV, mobile, LAN/WAN,
+  high-volume performance and external penetration testing.
+
+IMPORTANT SCOPE LIMIT
+--------------------
+The new PRQ, GRN, MIV and AST screens are operational registers using the existing
+record store. They are not yet a transactional stock ledger or double-entry accounting
+system. Automatic stock posting, MRP, GST filing/e-invoice provider integration, bank
+reconciliation, statutory payroll and full finance posting remain to be implemented.
+
+Before production: change owner password admin123, back up data, test restore, validate
+permissions, and perform user acceptance testing on actual Windows PCs and the live network.

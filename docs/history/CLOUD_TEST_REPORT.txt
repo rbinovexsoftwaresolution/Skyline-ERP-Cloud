@@ -1,0 +1,18 @@
+SKYLINE ERP v1.5.0 - CLOUD MODE TEST REPORT (honest)
+
+Tested here (Python 3.12, local machine, Firebase / Brevo / GitHub SIMULATED by tests/cloud_fake.py):
+  tests/cloud_test.py ........ 31/31 PASS
+    fresh start + first copy to Firebase; owner login; save -> reaches Firebase; hard kill + EMPTY disk + restart -> owner,
+    employees and records all come back; SIGTERM -> last change saved at shutdown; e-mail goes out through the Brevo API;
+    daily GitHub backup file; login lock per real client IP; /api/quit off; second (stale) instance stops instead of
+    overwriting newer data; refuses to start when Firebase is unreachable (exit 3) or not configured (exit 2);
+    first-run sign-up with a Render-style setup key, company name restored after a fresh-disk restart.
+  Regression of the old app (local mode, unchanged behaviour):
+    apitest 67/67, v13_api_test 58/58, v11_api_test 37/37, v14_setup_live_test 8/8,
+    department_workspacetest 25/27 (the same 2 "demo sample" checks fail on v1.3.0/v1.4.0: demo data is switched off),
+    v7test / v8test 19/20 each (old assertion about the service-worker cache name, unchanged by this release).
+
+NOT tested (cannot be done from here - please do the Dry run in CLOUD_DEPLOY_GUIDE.md):
+  real Render deploy, real Firebase project and rules, real Brevo sender, real GitHub token, the new screens in a real browser,
+  Render's restart/overlap behaviour, 20+ devices at once, independent security test, Windows EXE build with the new modules.
+Known limits: see "Honest limits" in CLOUD_DEPLOY_GUIDE.md (sessions reset on restart, 25 MB files limit, last few seconds on a hard crash).
